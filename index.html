@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Conducción — Simulador de mundo laboral</title>
+<title>La Conducción — Simulador de mundo laboral · versión completa</title>
 <style>
 
 :root{
@@ -449,61 +449,22 @@ tr:hover td{background:rgba(217,164,65,.08)}
 .playbtn .pill{background:rgba(233,217,185,.10);border-color:rgba(233,217,185,.22);color:#d9c9a4}
 .row .pill,.person-card .pill,.company-card .pill{background:rgba(233,217,185,.10);border-color:rgba(233,217,185,.22);color:#d9c9a4}
 
-/* ===== SIMULADOR: PLAN + TIEMPO ===== */
-.setup-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(max-width:820px){.setup-grid{grid-template-columns:1fr}}
-.rama-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:560px){.rama-grid{grid-template-columns:1fr}}
-.rama.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(217,164,65,.25) inset}
-.form-row{display:grid;grid-template-columns:130px 1fr;gap:8px;margin-bottom:8px;align-items:start}
-.form-role{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#5f5744;padding-top:6px}
-.choice{display:flex;gap:8px;align-items:flex-start;border:1px solid rgba(20,24,18,.22);background:rgba(255,255,255,.18);padding:8px 9px;border-radius:2px;cursor:pointer;line-height:1.3}
-.choice:hover{border-color:rgba(217,164,65,.8)}
-.choice:has(input:checked){border-color:#6d4a12;background:rgba(217,164,65,.18);box-shadow:0 0 0 1px rgba(217,164,65,.3) inset}
-.choice input{margin:3px 0 0;accent-color:#8a5a12}
-.choice b{display:block;font-size:12px}
-.choice small{display:block;font-size:10px;color:#5f5744;line-height:1.35}
-.tac-grid,.style-grid,.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:620px){.tac-grid,.style-grid,.obj-grid{grid-template-columns:1fr}}
-.tac-grid .choice,.style-grid .choice,.obj-grid .choice{height:100%}
-.rule-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
-.rule-n{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:16px;color:#8a5a12;text-align:center}
-select{width:100%;padding:7px 8px;border:1px solid rgba(20,24,18,.28);background:#f1e5c9;color:var(--ink);font-size:11.5px;border-radius:2px}
-.actor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:620px){.actor-grid{grid-template-columns:1fr}}
-.actor{border:1px solid rgba(233,217,185,.16);background:#111a13;color:var(--paper);padding:10px}
-.actor b{display:block;font-family:Georgia,serif;font-size:15px;color:var(--paper)}
-.actor small{display:block;color:#b9ad92;font-size:10.5px;line-height:1.4;margin-top:3px}
-.actor span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--amber2);margin-top:4px}
-.phase-scene{border-left:3px solid var(--amber);background:rgba(217,164,65,.07);padding:12px 14px;margin:10px 0;font-size:13.5px;line-height:1.55;color:#3b3b2b}
-.phase-scene p{margin:0 0 8px}
-.phase-scene p:last-child{margin:0}
-.log-line{padding:8px 0;border-top:1px dashed rgba(20,24,18,.22);font-size:12px;line-height:1.45}
-.log-line:first-child{border-top:none}
-.log-line .meta{font-family:ui-monospace,Consolas,monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#6b5f47;margin-right:6px}
-.log-line.kind-fin{background:rgba(95,155,107,.12);padding:8px;border:1px solid rgba(95,155,107,.35)}
-.contract-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:620px){.contract-grid{grid-template-columns:1fr}}
-.clause{border:1px solid rgba(20,24,18,.22);background:rgba(255,255,255,.2);padding:10px}
-.clause b{display:block;font-size:12px}
-.clause span{display:block;font-size:12px;margin-top:3px}
-.clause.ok{border-color:rgba(95,155,107,.65);background:rgba(95,155,107,.12)}
-.clause.no{border-color:rgba(184,71,60,.6);background:rgba(184,71,60,.1)}
-.objective-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px dashed rgba(20,24,18,.25);font-size:12.5px}
-.objective-row:first-child{border-top:none}
-.objective-row .yes{color:#28492f;font-weight:700}
-.objective-row .no{color:#6d241f;font-weight:700}
-.report{padding:10px 0;border-top:1px dashed rgba(20,24,18,.25)}
-.report:first-of-type{border-top:none}
-.report b{text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:#6b5f47}
-.report p{margin:3px 0 0;font-size:13px;line-height:1.5}
-.secrets{background:rgba(217,164,65,.1);border:1px solid rgba(217,164,65,.4);padding:12px;margin-top:10px}
-.secrets b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#6d4a12;margin-bottom:6px}
-.secrets li{margin:4px 0;font-size:12.5px;line-height:1.45}
-.big-outcome{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:34px;line-height:1;margin:0 0 6px}
-.big-outcome.win{color:#28492f}
-.big-outcome.partial{color:#8a5a12}
-.big-outcome.loss{color:#6d241f}
+/* ===== VERSIÓN COMPLETA: AGENDA, EVENTOS, TIEMPO ETERNO ===== */
+.event-list{display:grid;gap:8px}
+.event-card{width:100%;text-align:left;background:rgba(255,255,255,.22);border:1px solid rgba(20,24,18,.24);padding:10px 11px;border-radius:2px;cursor:pointer;color:var(--ink);line-height:1.35}
+.event-card:hover{border-color:#8a5a12;background:rgba(217,164,65,.14)}
+.event-card.done{opacity:.55}
+.event-card .ec-top{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:#6b5f47}
+.event-card b{display:block;font-size:14px;margin-top:2px}
+.event-card small{display:block;font-size:11px;color:#4f4a3a;line-height:1.4;margin-top:3px}
+.balance-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:620px){.balance-grid{grid-template-columns:1fr 1fr}}
+.stat-box{border:1px solid rgba(20,24,18,.22);background:rgba(255,255,255,.22);padding:10px}
+.stat-box b{display:block;font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:22px;line-height:1;color:#2b2a1d}
+.stat-box span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:#6b5f47;margin-top:4px}
+.phase-tag{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#6b5f47;margin-bottom:6px}
+.event-kicker{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a5a12}
+.plan-save{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -575,25 +536,44 @@ var OBJ={
 };
 
 var CONDS={
-  oferta_baja:{name:'Oferta baja', desc:'La oferta queda por debajo de lo necesario.'},
+  presion_baja:{name:'Presión baja', desc:'Tu presión no alcanza a la resistencia.'},
+  oferta_baja:{name:'Oferta baja', desc:'En una paritaria, la oferta queda por debajo de lo necesario.'},
   represion_alta:{name:'Represión alta', desc:'El Estado reprime con dureza.'},
   prensa_hostil:{name:'Prensa hostil', desc:'La prensa ambienta el conflicto en contra.'},
   empresa_problemas:{name:'Empresa en problemas', desc:'La empresa tiene utilidad baja o riesgo de cierre.'},
-  base_crisis:{name:'Base en crisis', desc:'El mandato o la densidad están deteriorados.'}
+  base_crisis:{name:'Base en crisis', desc:'El mandato o la densidad están deteriorados.'},
+  caja_baja:{name:'Caja baja', desc:'La caja del sindicato está por debajo de lo seguro.'},
+  mandato_bajo:{name:'Mandato bajo', desc:'El mandato está por debajo del umbral.'},
+  ultima_derrota:{name:'Última derrota', desc:'El último encuentro terminó en derrota.'}
 };
 
 var ACCIONS={
-  escalar:{name:'Escalar a la calle', desc:'Movilizar y presionar operativamente.'},
-  justicia:{name:'Ir a la justicia', desc:'Usar amparos y litigio.'},
+  escalar:{name:'Escalar', desc:'Presión más fuerte; más costo y riesgo.'},
+  justicia:{name:'Ir a la justicia', desc:'Amparos y litigio; más presión legal.'},
   campania:{name:'Campaña pública', desc:'Presionar por opinión y medios.'},
-  conceder:{name:'Conceder', desc:'Aceptar una mejor oferta o un ajuste.'},
-  negociar:{name:'Seguir negociando', desc:'Mantener la mesa y buscar un pacto.'}
+  conceder:{name:'Conceder', desc:'Buscar un acuerdo; baja la presión pero abre concesiones.'},
+  negociar:{name:'Seguir negociando', desc:'Mantener el canal y buscar una salida.'}
 };
 
-var FASES=[
-  {id:'mesa', title:'La mesa', subtitle:'Paritaria: la patronal abre, la conducción exige.'},
-  {id:'presion', title:'La presión', subtitle:'Calle, opinión y contra-respuestas.'},
-  {id:'contrato', title:'El contrato', subtitle:'Cierre: cláusulas, aceptación y secuelas.'}
+var EVENTOS=[
+  {id:'paritaria', name:'Paritaria', title:'Paritaria con la patronal', text:'La empresa pide una nueva paritaria. La patronal quiere ajustes de costos; la base pide un salario que compense la inflación.', arena:'Mesa', opponent:'company', win:12, partial:-2, acts:['La mesa','La presión','El contrato']},
+  {id:'huelga', name:'Huelga', title:'Huelga general', text:'La base convoca una huelga para presionar la oferta. La patronal teme la interrupción de la producción.', arena:'Calle', opponent:'company', win:14, partial:0, acts:['La movilización','La resistencia','El desenlace']},
+  {id:'cierre', name:'Cierre', title:'Cierre de planta', text:'La empresa estudia cerrar la planta o despedir personal. La conducción debe evitar el cierre o negociar una transición.', arena:'Legal', opponent:'company', win:16, partial:2, acts:['La advertencia','La resistencia','La decisión']},
+  {id:'detenido', name:'Detención', title:'Detención y represión', text:'Una autoridad detenta a un dirigente o multiplica las detenciones. El Estado quiere castigar la protesta.', arena:'Legal', opponent:'state', win:12, partial:-2, acts:['La detención','La represión','La protesta']},
+  {id:'central', name:'Central', title:'Conflicto con la central', text:'La central o un sindicato rival disputa la representación y la estrategia. Hay intereses comunes y también fricciones.', arena:'Opinion', opponent:'rival', win:12, partial:0, acts:['El encuentro','La rivalidad','La negociación']},
+  {id:'prensa', name:'Prensa', title:'Campaña de desprestigio', text:'La prensa ambienta la patronal como responsable o al conducción como descontrolada. El titular cambia el tono del conflicto.', arena:'Opinion', opponent:'media', win:10, partial:-2, acts:['La nota','La campaña','El titular']},
+  {id:'cooptacion', name:'Cooptación', title:'Cooptación e infiltración', text:'Hay indicios de infiltración o de cuadros copados por una lista rival. La conducción debe investigar y reaccionar.', arena:'Legal', opponent:'rival', win:12, partial:0, acts:['La infiltración','La investigación','La reacción']},
+  {id:'interna', name:'Interna', title:'Elección interna', text:'Se define la lista que gobernará la organización. La base escucha promesas, y la derrota debilita la conducción.', arena:'Mesa', opponent:'rival', win:12, partial:0, acts:['La consulta','La campaña interna','La votación']},
+  {id:'salud', name:'Salud', title:'Accidente y seguridad', text:'Un accidente o una denuncia de seguridad laboral pone a prueba la conducción y la relación con la empresa.', arena:'Legal', opponent:'company', win:14, partial:0, acts:['El accidente','La investigación','La responsabilidad']},
+  {id:'cadena', name:'Cadena', title:'Cadena y tercerización', text:'La empresa empuja la tercerización o rompe la cadena de suministro. La base teme la pérdida de puestos.', arena:'Calle', opponent:'company', win:12, partial:-2, acts:['La cadena','La interrupción','La negociación']},
+  {id:'politica', name:'Política', title:'Reforma y elecciones', text:'El gobierno discute una reforma laboral o se prepara una elección. La conducción debe posicionarse y proteger sus afiliados.', arena:'Opinion', opponent:'state', win:14, partial:0, acts:['El debate','La reforma','La decisión']},
+  {id:'arbitraje', name:'Arbitraje', title:'Juicio y arbitraje', text:'Se presenta un amparo o un caso de arbitraje. El proceso puede favorecer a una parte o prolongar el conflicto.', arena:'Legal', opponent:'court', win:12, partial:-2, acts:['La demanda','El litigio','La sentencia']},
+  {id:'cacerolada', name:'Cacerolada', title:'Cacerolada y apoyo', text:'La comunidad y otros sindicatos se suman con caceroladas y apoyo. La patronal prefiere un conflicto aislado.', arena:'Opinion', opponent:'community', win:12, partial:0, acts:['La movilización','El apoyo','El acuerdo']},
+  {id:'reconocimiento', name:'Reconocimiento', title:'Reconocimiento sindical', text:'La empresa o el Estado debe reconocer la organización o firmar un convenio de reconocimiento. Sin reconocimiento, la negociación es más difícil.', arena:'Mesa', opponent:'company', win:14, partial:0, acts:['La exigencia','La negociación','El reconocimiento']},
+  {id:'finanzas', name:'Finanzas', title:'Crisis financiera', text:'La empresa enfrenta una crisis financiera. Puede buscar ayuda, reestructurar o enfrentar el cierre. La conducción debe decidir con el mundo cambiando.', arena:'Legal', opponent:'company', win:16, partial:2, acts:['La crisis','La reestructuración','La quiebra o acuerdo']},
+  {id:'jubilacion', name:'Jubilación', title:'Retiro y transición', text:'Hay un retiro masivo o un cambio de generación en la base. La conducción debe negociar transiciones y cuidar el conocimiento.', arena:'Mesa', opponent:'company', win:10, partial:-2, acts:['El retiro','La negociación','La transición']},
+  {id:'docencia', name:'Docencia', title:'Congreso docente', text:'Un congreso o una movilización docente exige una posición clara. La política educativa y el clima institucional pesan.', arena:'Opinion', opponent:'state', win:12, partial:0, acts:['El congreso','La movilización','La paritaria']},
+  {id:'transporte', name:'Transporte', title:'Parada de transporte', text:'Un gremio de transporte o una parada logística afecta la economía. La conducción debe negociar sin detener todo por más de lo necesario.', arena:'Calle', opponent:'company', win:14, partial:0, acts:['La parada','La presión','La reapertura']}
 ];
 
 var G=null;
@@ -607,7 +587,9 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function fmtN(n){return Math.round(n).toLocaleString('es-AR');}
 function fmtDate(d){if(!d)return '';var m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return String(d.getDate()).padStart(2,'0')+' '+m[d.getMonth()]+' '+d.getFullYear();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function addLog(text,kind){if(!G.world)return;G.log.unshift({date:fmtDate(G.world.date),text:text,kind:kind||'info'});if(G.log.length>80)G.log.pop();}
+function addLog(text,kind){if(!G.world)return;G.log.unshift({date:fmtDate(G.world.date),text:text,kind:kind||'info'});if(G.log.length>120)G.log.pop();}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function eventById(id){for(var i=0;i<EVENTOS.length;i++) if(EVENTOS[i].id===id) return EVENTOS[i];return EVENTOS[0];}
 
 function newGame(ramaId){
   var r=null;
@@ -623,17 +605,20 @@ function newGame(ramaId){
       style:'firme',
       objective:'salario',
       rules:[
-        {cond:'oferta_baja',accion:'escalar'},
+        {cond:'presion_baja',accion:'escalar'},
         {cond:'represion_alta',accion:'justicia'},
         {cond:'prensa_hostil',accion:'campania'}
       ]
     },
     world:null,
     log:[],
-    phase:0,
+    agenda:[],
+    eventIndex:0,
+    current:null,
     result:null,
-    secrets:[],
-    lastReport:''
+    lastOutcome:null,
+    returnScreen:null,
+    stats:{win:0,partial:0,loss:0,events:0}
   };
   render();
 }
@@ -643,9 +628,7 @@ function initWorld(){
   RNG=mulberry32(((Date.now()&0x7fffffff)||1));
   var arenas={};
   for(var k in r.base) arenas[k]=r.base[k];
-  function addBonus(b){
-    for(var x in b) arenas[x]=clamp((arenas[x]||0)+(b[x]||0),5,95);
-  }
+  function addBonus(b){for(var x in b) arenas[x]=clamp((arenas[x]||0)+(b[x]||0),5,95);}
   addBonus(FORMACION.neg.filter(function(o){return o.id===p.formacion.neg;})[0].bonus);
   addBonus(FORMACION.abog.filter(function(o){return o.id===p.formacion.abog;})[0].bonus);
   addBonus(FORMACION.voz.filter(function(o){return o.id===p.formacion.voz;})[0].bonus);
@@ -655,22 +638,43 @@ function initWorld(){
   if(st.arena) addBonus(st.arena);
   var empresas=['Metalúrgica Sur','Autopartes del Litoral','Fundición San Martín','Montajes Belgrano','Industrias Centenario','Planiales Río'];
   G.world={
-    date:new Date(2026,0,15),
+    year:2026,
+    date:new Date(2026,0,1),
     inflation:28,
     wageIndex:100,
     player:{afiliados:r.aff,caja:55,mandato:65,reputacion:55,arenas:arenas},
-    company:{name:pick(empresas),utilidad:55,produccion:70,tolerancia:50,reemplazantes:10,riesgo:25,oferta:3,estrategia:pick(['dura','conciliadora','paternalista'])},
+    company:{name:pick(empresas),utilidad:55,produccion:70,tolerancia:50,reemplazantes:10,riesgo:25,oferta:3,cerrada:false,reconocido:false},
     state:{repression:35,popularidad:50,reforma:false,ally:false},
-    media:{favorabilidad:50,presion:20,historia:''}, court:{demanda:0,presion:15,estado:'sin trámite'},
+    media:{favorabilidad:50,presion:20,historia:''},
+    court:{demanda:0,presion:15,estado:'sin trámite'},
     community:{apoyo:50,tension:30},
+    base:{apoyo:50,militancia:50},
     rival:{name:'Sindicato rival',afiliados:Math.round(r.aff*0.8),relation:-20}
   };
-  G.world.player.mandato=clamp(G.world.player.mandato+st.mandato,0,100);
-  G.world.player.reputacion=clamp(G.world.player.reputacion+st.reputacion,0,100);
-  G.world.player.caja=clamp(G.world.player.caja+st.caja,0,100);
+  var wp=G.world.player;
+  wp.mandato=clamp(wp.mandato+st.mandato,0,100);
+  wp.reputacion=clamp(wp.reputacion+st.reputacion,0,100);
+  wp.caja=clamp(wp.caja+st.caja,0,100);
   G.world.community.apoyo=clamp(G.world.community.apoyo+(st.community||0),0,100);
-  G.phase=0; G.log=[]; G.result=null; G.secrets=[]; G.lastReport='';
-  addLog('Comienza la paritaria con '+G.world.company.name+'. La conducción está armada.', 'start');
+  G.agenda=generateAgenda(2026);
+  G.eventIndex=0;
+  G.current=null;
+  G.result=null;
+  G.lastOutcome=null;
+  G.stats={win:0,partial:0,loss:0,events:0};
+  G.screen='agenda';
+  addLog('Comienza el ciclo con '+G.world.company.name+'. La conducción está armada y el tiempo no tiene fin.', 'start');
+}
+
+function generateAgenda(year){
+  var months=[1,3,5,7,9,11];
+  var order=shuffle(EVENTOS.slice());
+  var agenda=[];
+  for(var i=0;i<6;i++){
+    var e=order[i%order.length];
+    agenda.push({id:e.id,month:months[i],date:new Date(year,months[i]-1,1),done:false});
+  }
+  return agenda;
 }
 
 function render(){
@@ -682,23 +686,23 @@ function render(){
 function renderHUD(){
   var el=document.getElementById('hud');
   if(!G){ el.innerHTML='<div class="brand">LA CONDUCCIÓN</div>'; return; }
-  var w=G.world;
-  var left='<div class="hud-left">'+emblem('cta','Central obrera')+'<div><div class="brand">LA CONDUCCIÓN</div><div class="hud-sub">Simulador de mundo laboral</div></div></div>';
+  var left='<div class="hud-left">'+emblem('cta','Central obrera')+'<div><div class="brand">LA CONDUCCIÓN</div><div class="hud-sub">Simulador de mundo laboral · tiempo eterno</div></div></div>';
   var right='';
   if(G.screen==='setup'){
-    right='<button class="primary" onclick="startSim()">Simular primer mes</button>';
-  } else if(G.result){
-    right='<button class="primary" onclick="newGame(G.rama.id)">Nueva partida</button>';
+    right='<button class="primary" onclick="startGame()">Empezar</button>';
+  } else if(G.screen==='event'){
+    right='<button class="ghost" onclick="newGame(G.rama.id)">Nueva</button>';
   } else {
-    right='<button class="primary" onclick="nextPhase()">'+(G.phase<2?'Siguiente fase':'Cerrar contrato')+'</button>';
+    right='<button class="primary" onclick="openPlan()">Ajustar plan</button> <button class="ghost" onclick="newGame(G.rama.id)">Nueva</button>';
   }
   var stats='';
-  if(w){
-    stats='<div class="date">'+fmtDate(w.date)+'</div>'+
-      '<div class="stat">Afiliados <b>'+fmtN(w.player.afiliados)+'</b></div>'+
-      '<div class="stat">Caja <b>'+Math.round(w.player.caja)+'</b></div>'+
-      '<div class="stat">Mandato <b>'+Math.round(w.player.mandato)+'</b></div>'+
-      '<div class="stat">Salario real <b>'+w.wageIndex.toFixed(1)+'</b></div>';
+  if(G.world){
+    stats='<div class="date">'+fmtDate(G.world.date)+'</div>'+
+      '<div class="stat">Año <b>'+G.world.year+'</b></div>'+
+      '<div class="stat">Afiliados <b>'+fmtN(G.world.player.afiliados)+'</b></div>'+
+      '<div class="stat">Caja <b>'+Math.round(G.world.player.caja)+'</b></div>'+
+      '<div class="stat">Mandato <b>'+Math.round(G.world.player.mandato)+'</b></div>'+
+      '<div class="stat">Salario real <b>'+G.world.wageIndex.toFixed(1)+'</b></div>';
   } else {
     stats='<div class="date">2026</div><div class="stat">Antes del conflicto</div>';
   }
@@ -708,40 +712,24 @@ function renderHUD(){
 function renderView(){
   var v=document.getElementById('view');
   if(G.screen==='setup') v.innerHTML=renderSetup();
-  else if(G.result) v.innerHTML=renderResult();
-  else v.innerHTML=renderSim();
+  else if(G.screen==='plan') v.innerHTML=renderPlan();
+  else if(G.screen==='agenda') v.innerHTML=renderAgenda();
+  else if(G.screen==='event') v.innerHTML=renderEvent();
+  else if(G.screen==='result') v.innerHTML=renderResult();
+  else if(G.screen==='balance') v.innerHTML=renderBalance();
+  else v.innerHTML=renderSetup();
 }
 
 function renderTicker(){
   var el=document.getElementById('ticker');
   if(!G || !G.log.length){ el.innerHTML=''; return; }
-  el.innerHTML=G.log.slice(0,6).map(function(l){
-    return '<div><span class="meta">'+l.date+'</span>'+esc(l.text)+'</div>';
-  }).join('');
+  el.innerHTML=G.log.slice(0,8).map(function(l){return '<div><span class="meta">'+l.date+'</span>'+esc(l.text)+'</div>';}).join('');
 }
 
-function renderSetup(){
+function planBodyHTML(){
   var p=G.plan;
-  var html='<div class="start">';
-  html+='<div class="portada">';
-  html+='<div class="portada-top"><span class="kicker">Simulador de mundo laboral · 2026–2036</span><span class="kicker">Decisión previa · observación</span></div>';
-  html+='<h1>LA<br><span>CONDUCCIÓN</span></h1>';
-  html+='<p class="lead">Sos la conducción. Definí quién negocia, cómo se pelea, cómo hablás y qué harás si el mundo se complica. Luego el tiempo avanza y los actores reaccionan. No hay botones durante el conflicto: hay una política previa y sus consecuencias.</p>';
-  html+='<div class="portada-foot"><span>Formación</span><span>Táctica</span><span>Estilo</span><span>Reglas condicionales</span><span>Objetivo</span></div>';
-  html+='</div>';
-
-  html+='<div class="setup-grid" style="margin-top:16px">';
-  html+='<div class="card"><h2>1. Rama</h2><div class="rama-grid">';
-  RAMAS.forEach(function(r){
-    html+='<button class="rama '+(p.rama===r.id?'on':'')+'" data-rama="'+r.id+'" onclick="chooseRama(this.dataset.rama)">';
-    html+='<span class="rama-top"><span class="rama-emblem">'+emblem(r.id, r.name)+'</span><span class="rn">'+r.name+'</span></span>';
-    html+='<span class="rc">'+r.city+' · '+fmtN(r.workers)+' trabajadores · '+fmtN(r.aff)+' afiliados</span>';
-    html+='<span class="rd">'+r.desc+'</span>';
-    html+='</button>';
-  });
-  html+='</div></div>';
-
-  html+='<div class="card"><h2>2. Formación</h2>';
+  var html='';
+  html+='<div class="card"><h2>Formación</h2>';
   var roles=[['neg','Negociador'],['abog','Abogado'],['voz','Portavoz'],['organ','Organizador']];
   roles.forEach(function(entry){
     var key=entry[0], label=entry[1];
@@ -752,10 +740,8 @@ function renderSetup(){
     html+='</div>';
   });
   html+='</div>';
-  html+='</div>';
 
-  html+='<div class="setup-grid" style="margin-top:12px">';
-  html+='<div class="card"><h2>3. Táctica y estilo</h2><div class="tac-grid">';
+  html+='<div class="card"><h2>Táctica y estilo</h2><div class="tac-grid">';
   Object.keys(TAC).forEach(function(k){
     html+='<label class="choice '+(p.tactic===k?'on':'')+'"><input type="radio" name="tactic" value="'+k+'" onchange="setTactic(this.value)"'+(p.tactic===k?' checked':'')+'><span><b>'+TAC[k].name+'</b><small>'+TAC[k].desc+'</small></span></label>';
   });
@@ -765,7 +751,7 @@ function renderSetup(){
   });
   html+='</div></div>';
 
-  html+='<div class="card"><h2>4. Objetivo y reglas</h2>';
+  html+='<div class="card"><h2>Objetivo y reglas</h2>';
   html+='<div class="obj-grid">';
   Object.keys(OBJ).forEach(function(k){
     html+='<label class="choice '+(p.objective===k?'on':'')+'"><input type="radio" name="objective" value="'+k+'" onchange="setObjective(this.value)"'+(p.objective===k?' checked':'')+'><span><b>'+OBJ[k].name+'</b><small>'+OBJ[k].desc+'</small></span></label>';
@@ -782,51 +768,502 @@ function renderSetup(){
     html+='</select></div>';
   }
   html+='</div></div>';
+  return html;
+}
+
+function renderSetup(){
+  var p=G.plan;
+  var html='<div class="start">';
+  html+='<div class="portada">';
+  html+='<div class="portada-top"><span class="kicker">Simulador de mundo laboral · tiempo eterno</span><span class="kicker">Planificación previa · observación</span></div>';
+  html+='<h1>LA<br><span>CONDUCCIÓN</span></h1>';
+  html+='<p class="lead">Sos la conducción. Definí tu plan y avanzá el tiempo. El mundo laboral se simula con todos sus actores; no hay menús de decisión durante el conflicto. El juego no termina: la agenda rota y los años siguen.</p>';
+  html+='<div class="portada-foot"><span>Formación</span><span>Táctica</span><span>Estilo</span><span>Reglas</span><span>Objetivo</span></div>';
   html+='</div>';
 
-  html+='<div class="start-note"><p>El plan se evalúa durante la simulación. Si una regla se activa, la conducción actúa: escalar, ir a justicia, campaña, conceder o seguir negociando. El mundo no se detenga para pedirte una decisión.</p></div>';
-  html+='<button class="primary" style="margin:14px 0 30px;padding:14px 22px;font-size:14px" onclick="startSim()">Simular primer mes</button>';
+  html+='<div class="setup-grid" style="margin-top:16px">';
+  html+='<div class="card"><h2>1. Rama</h2><div class="rama-grid">';
+  RAMAS.forEach(function(r){
+    html+='<button class="rama '+(p.rama===r.id?'on':'')+'" data-rama="'+r.id+'" onclick="chooseRama(this.dataset.rama)">';
+    html+='<span class="rama-top"><span class="rama-emblem">'+emblem(r.id, r.name)+'</span><span class="rn">'+r.name+'</span></span>';
+    html+='<span class="rc">'+r.city+' · '+fmtN(r.workers)+' trabajadores · '+fmtN(r.aff)+' afiliados</span>';
+    html+='<span class="rd">'+r.desc+'</span>';
+    html+='</button>';
+  });
+  html+='</div></div>';
+
+  html+='<div class="card"><h2>2. Plan</h2>'+planBodyHTML()+'</div>';
+  html+='</div>';
+
+  html+='<div class="start-note"><p>Modo eterno: no hay epílogo forzado. Cada año tiene una agenda de seis encuentros; la agenda rota los 18 tipos de conflicto. Al terminar el año, el tiempo avanza y el mundo cambia. Las reglas se activan durante el evento y la conducción actúa sola.</p></div>';
+  html+='<button class="primary" style="margin:14px 0 30px;padding:14px 22px;font-size:14px" onclick="startGame()">Empezar la historia</button>';
   html+='</div>';
   return html;
 }
 
-function chooseRama(id){ G.plan.rama=id; renderSetup(); }
-function setForm(role,val){ G.plan.formacion[role]=val; renderSetup(); }
-function setTactic(val){ G.plan.tactic=val; renderSetup(); }
-function setStyle(val){ G.plan.style=val; renderSetup(); }
-function setObjective(val){ G.plan.objective=val; renderSetup(); }
-function setRule(i,field,val){ if(G.plan.rules[i]) G.plan.rules[i][field]=val; renderSetup(); }
+function renderPlan(){
+  var html='<div class="start">';
+  html+='<div class="portada"><div class="portada-top"><span class="kicker">Planificación previa</span><span class="kicker">Año '+G.world.year+'</span></div>';
+  html+='<h1>AJUSTAR<br><span>EL PLAN</span></h1>';
+  html+='<p class="lead">Podés cambiar formación, táctica, estilo, objetivo y reglas antes de un encuentro. Los cambios se aplican al siguiente evento o al siguiente año, según el momento.</p></div>';
+  html+='<div class="setup-grid" style="margin-top:16px"><div class="card">'+planBodyHTML()+'</div></div>';
+  html+='<div class="plan-save"><button class="primary" onclick="closePlan()">Guardar y volver</button> <button class="ghost" onclick="closePlan()">Cancelar</button></div>';
+  html+='</div>';
+  return html;
+}
 
-function startSim(){
+function chooseRama(id){
+  for(var i=0;i<RAMAS.length;i++) if(RAMAS[i].id===id) G.rama=RAMAS[i];
+  G.plan.rama=id;
+  renderSetup();
+}
+function setForm(role,val){ G.plan.formacion[role]=val; render(); }
+function setTactic(val){ G.plan.tactic=val; render(); }
+function setStyle(val){ G.plan.style=val; render(); }
+function setObjective(val){ G.plan.objective=val; render(); }
+function setRule(i,field,val){ if(G.plan.rules[i]) G.plan.rules[i][field]=val; render(); }
+
+function startGame(){
   if(G.screen!=='setup') return;
   initWorld();
-  G.screen='sim';
-  G.phase=0;
-  G.result=null;
-  G.log=[];
-  G.secrets=[];
-  G.lastReport='<p><b>La mesa.</b> La patronal abre en '+G.world.company.oferta.toFixed(1)+'% contra una exigencia de 12%. La conducción está armada con su formación y su táctica. El tiempo avanza: la próxima fase será la presión.</p>';
-  addLog('Comienza la paritaria con '+G.world.company.name+'. La conducción está armada.', 'start');
+  G.screen='agenda';
   render();
 }
 
-function renderSim(){
-  if(G.result) return renderResult();
-  var f=FASES[G.phase];
-  var p=G.world.player, c=G.world.company;
+function openPlan(){
+  if(!G.world) return;
+  G.returnScreen=G.screen;
+  G.screen='plan';
+  render();
+}
+function closePlan(){
+  G.screen=G.returnScreen||'agenda';
+  G.returnScreen=null;
+  render();
+}
+
+function renderAgenda(){
+  var y=G.world.year;
   var html='<div class="masthead-scene">';
-  html+='<div class="scene-kicker">Fase '+(G.phase+1)+' de 3 · '+fmtDate(G.world.date)+'</div>';
-  html+='<h2>'+f.title+'</h2>';
-  html+='<p>'+f.subtitle+' La conducción actúa según su plan; no te pedimos una decisión en el medio.</p>';
-  html+='<div class="scene-meta"><span class="pill amber">'+G.rama.name+'</span><span class="pill">Oferta: '+c.oferta.toFixed(1)+'%</span><span class="pill">Riesgo empresa: '+Math.round(c.riesgo)+'</span><span class="pill">Represión: '+Math.round(G.world.state.repression)+'</span></div>';
+  html+='<div class="scene-kicker">Año '+y+' · agenda eterna</div>';
+  html+='<h2>La agenda</h2>';
+  html+='<p>Seis encuentros para el año. Abrí cada uno, revisá el mundo y decidí tu plan antes si querés. El tiempo no termina: al cerrar el año, avanza.</p>';
+  html+='<div class="scene-meta"><span class="pill amber">'+G.rama.name+'</span><span class="pill">'+G.agenda.filter(function(e){return !e.done;}).length+' pendientes</span><span class="pill">'+(G.world.year-2026+1)+' años</span></div>';
   html+='</div>';
+
+  html+='<div class="grid g2">';
+  html+='<div class="card"><h2>Encuentros de '+y+'</h2><div class="event-list">';
+  G.agenda.forEach(function(ev,i){
+    var e=eventById(ev.id);
+    html+='<button class="event-card '+(ev.done?'done':'')+'" onclick="openEvent('+i+')">';
+    html+='<span class="ec-top"><span>'+ev.month+' · '+e.name+'</span><span>'+(ev.done?'Hecho':'Abrir')+'</span></span>';
+    html+='<b>'+e.title+'</b>';
+    html+='<small>'+e.text+'</small>';
+    html+='</button>';
+  });
+  html+='</div></div>';
+  html+='<div class="card"><h2>Plan activo</h2>'+renderPlanSummary()+'</div>';
+  html+='</div>';
+
+  if(G.eventIndex>=G.agenda.length){
+    html+='<button class="primary" style="margin:14px 0 30px" onclick="goBalance()">Ver balance del año</button>';
+  } else {
+    html+='<div class="start-note"><p>Los encuentros se abren en orden. Podés ajustar el plan antes de abrir uno.</p></div>';
+  }
+  return html;
+}
+
+function openEvent(i){
+  if(i<0 || i>=G.agenda.length) return;
+  var ev=G.agenda[i];
+  if(ev.done) return;
+  var e=eventById(ev.id);
+  G.world.date=ev.date;
+  G.current={event:e, phase:0, ctx:computeContext(e), triggered:[], result:null};
+  G.screen='event';
+  addLog('Comienza: '+e.title, 'evento');
+  render();
+}
+
+function computeContext(e){
+  var w=G.world, p=w.player;
+  var arena=p.arenas[e.arena]||50;
+  var support=(w.community.apoyo-50)*0.5+(w.media.favorabilidad-50)*0.3+(p.mandato-50)*0.5;
+  var pressure=clamp(arena*0.5+support*0.5+12,0,100);
+  var resistance=52;
+  if(e.opponent==='company') resistance=55+(w.company.utilidad-50)*0.3+(w.company.tolerancia-50)*0.2+(w.company.riesgo-50)*0.05;
+  else if(e.opponent==='state') resistance=55+(w.state.repression-50)*0.5+(w.state.popularidad-50)*0.15;
+  else if(e.opponent==='rival') resistance=55+(w.rival.afiliados/ Math.max(1,G.rama.workers)*100-50)*0.25+(w.rival.relation+50)*0.2;
+  else if(e.opponent==='media') resistance=55-(w.media.favorabilidad-50)*0.4;
+  else if(e.opponent==='community') resistance=55-(w.community.apoyo-50)*0.4;
+  else if(e.opponent==='court') resistance=55+(w.court.presion-15)*0.4;
+  else if(e.opponent==='mixed') resistance=55+(w.company.utilidad-50)*0.15+(w.state.repression-50)*0.15;
+  return {pressure:clamp(pressure,0,100), resistance:clamp(resistance,0,100), concession:0, offer:3, jobs:0, horas:'', recon:'', score:0, outcome:'loss'};
+}
+
+function conditionActive(cond, ctx, e){
+  var w=G.world, p=w.player;
+  if(cond==='presion_baja') return ctx.pressure < ctx.resistance;
+  if(cond==='oferta_baja') return e.id==='paritaria' && ctx.offer<8;
+  if(cond==='represion_alta') return w.state.repression>60;
+  if(cond==='prensa_hostil') return w.media.favorabilidad<40;
+  if(cond==='empresa_problemas') return w.company.utilidad<40 || w.company.riesgo>70;
+  if(cond==='base_crisis') return p.mandato<45 || p.afiliados/G.rama.workers<0.25;
+  if(cond==='caja_baja') return p.caja<25;
+  if(cond==='mandato_bajo') return p.mandato<40;
+  if(cond==='ultima_derrota') return G.lastOutcome==='loss';
+  return false;
+}
+
+function applyMetaAction(action, e, ctx){
+  var w=G.world, p=w.player;
+  if(action==='escalar'){
+    ctx.pressure=clamp(ctx.pressure+12+ri(0,6),0,100);
+    ctx.resistance=clamp(ctx.resistance+2,0,100);
+    p.caja=clamp(p.caja-3,0,100);
+    w.state.repression=clamp(w.state.repression+4,0,100);
+    addLog('Acción: escalar. La presión crece, pero también el costo y la represión.', 'regla');
+  } else if(action==='justicia'){
+    ctx.pressure=clamp(ctx.pressure+8+ri(0,6),0,100);
+    ctx.resistance=clamp(ctx.resistance-4,0,100);
+    p.caja=clamp(p.caja-2,0,100);
+    w.court.demanda++;
+    w.court.presion=clamp(w.court.presion+8,0,100);
+    w.court.estado='trámite judicial';
+    addLog('Acción: ir a la justicia. La empresa o el Estado entran en un proceso, con costos y demoras.', 'regla');
+  } else if(action==='campania'){
+    ctx.pressure=clamp(ctx.pressure+10+ri(0,6),0,100);
+    p.caja=clamp(p.caja-3,0,100);
+    w.media.favorabilidad=clamp(w.media.favorabilidad+4,0,100);
+    addLog('Acción: campaña pública. El tema entra en la agenda y la prensa mide el titular.', 'regla');
+  } else if(action==='conceder'){
+    ctx.pressure=clamp(ctx.pressure-8,0,100);
+    ctx.concession++;
+    w.company.tolerancia=clamp(w.company.tolerancia+4,0,100);
+    p.mandato=clamp(p.mandato-2,0,100);
+    addLog('Acción: conceder. Se buscó un acuerdo, pero se pagó con mandato y presión.', 'regla');
+  } else if(action==='negociar'){
+    ctx.pressure=clamp(ctx.pressure+4,0,100);
+    ctx.resistance=clamp(ctx.resistance-3,0,100);
+    p.mandato=clamp(p.mandato-1,0,100);
+    addLog('Acción: seguir negociando. Se mantuvo el canal y se abrió una salida.', 'regla');
+  }
+}
+
+function resolveActTwo(){
+  var e=G.current.event, ctx=G.current.ctx;
+  var triggered=[];
+  G.plan.rules.forEach(function(r){
+    if(conditionActive(r.cond,ctx,e)){
+      triggered.push(r);
+      applyMetaAction(r.accion,e,ctx);
+    }
+  });
+  ctx.score=ctx.pressure-ctx.resistance+ctx.concession*6;
+  ctx.outcome=ctx.score>=e.win?'win':(ctx.score>=e.partial?'partial':'loss');
+  if(e.id==='paritaria'){
+    ctx.offer=clamp(3+Math.round(ctx.score/3)+ctx.concession*2,1,25);
+    ctx.jobs=ctx.outcome==='win'?100:(ctx.outcome==='partial'?70:0);
+    ctx.horas=ctx.outcome==='win'?'Jornada completa':(ctx.outcome==='partial'?'Jornada parcial':'Sin reconocimiento');
+    ctx.recon=ctx.outcome==='win'||ctx.outcome==='partial'?'Sindicato reconocido':'Sin reconocimiento';
+  }
+  G.current.triggered=triggered;
+  addLog('Acto II: '+(triggered.length?'Se activaron '+triggered.length+' reglas: '+triggered.map(function(r){return CONDS[r.cond].name+' → '+ACCIONS[r.accion].name;}).join('; ')+'.':'Ninguna regla condicional se activó.'), 'acto');
+}
+
+function nextPhase(){
+  if(G.screen!=='event' || !G.current) return;
+  var e=G.current.event;
+  if(G.current.phase===0){
+    G.current.phase=1;
+    addLog('Acto II: '+e.acts[1]+'.', 'acto');
+    render();
+  } else if(G.current.phase===1){
+    resolveActTwo();
+    G.current.phase=2;
+    addLog('Acto III: '+e.acts[2]+'.', 'acto');
+    render();
+  } else if(G.current.phase===2){
+    finishEvent();
+  }
+}
+
+function evaluateObjective(r){
+  var o=G.plan.objective, p=G.world.player;
+  if(o==='salario') return r.outcome!=='loss' && (r.offer? r.offer>=10 : r.score>=0);
+  if(o==='puestos') return (r.jobs||0)>=70 || r.outcome!=='loss';
+  if(o==='estabilidad') return G.world.state.repression<65 && G.world.company.riesgo<75;
+  if(o==='mandato') return p.mandato>=50;
+  return false;
+}
+
+function defaultClauses(e,r){
+  var label=r.outcome==='win'?'Victoria':r.outcome==='partial'?'Parcial':'Derrota';
+  return [
+    {name:'Resultado', text:label, ok:r.outcome!=='loss'},
+    {name:'Presión', text:'Obtenida '+Math.round(r.pressure)+' / Resistencia '+Math.round(r.resistance), ok:r.score>=0},
+    {name:'Costo', text:'Caja '+Math.round(G.world.player.caja)+' · Mandato '+Math.round(G.world.player.mandato), ok:G.world.player.caja>=20 && G.world.player.mandato>=30},
+    {name:'Objetivo', text:OBJ[G.plan.objective].name, ok:r.objectiveOk}
+  ];
+}
+
+function makeClauses(e,r){
+  if(e.id==='paritaria'){
+    return [
+      {name:'Salario', text:r.offer.toFixed(1)+'%', ok:r.offer>=10},
+      {name:'Puestos', text:r.jobs+'% de los puestos protegidos', ok:r.jobs>=70},
+      {name:'Horas', text:r.horas, ok:r.outcome!=='loss'},
+      {name:'Reconocimiento', text:r.recon, ok:r.outcome!=='loss'}
+    ];
+  }
+  if(e.id==='cierre'){
+    return [
+      {name:'Cierre evitado', text:r.outcome==='win'?'No se cierra la planta':(r.outcome==='partial'?'Transición negociada':'Cierre o despidos'), ok:r.outcome!=='loss'},
+      {name:'Riesgo', text:'Riesgo de cierre '+Math.round(G.world.company.riesgo)+'/100', ok:G.world.company.riesgo<75},
+      {name:'Costo', text:'Caja '+Math.round(G.world.player.caja)+' · Mandato '+Math.round(G.world.player.mandato), ok:G.world.player.caja>=20 && G.world.player.mandato>=30},
+      {name:'Objetivo', text:OBJ[G.plan.objective].name, ok:r.objectiveOk}
+    ];
+  }
+  if(e.id==='detenido'){
+    return [
+      {name:'Detención', text:r.outcome==='win'?'Sin detenciones':(r.outcome==='partial'?'Detención evitada o menor':'Detención y represión'), ok:r.outcome!=='loss'},
+      {name:'Represión', text:'Represión '+Math.round(G.world.state.repression)+'/100', ok:G.world.state.repression<70},
+      {name:'Costo', text:'Caja '+Math.round(G.world.player.caja)+' · Mandato '+Math.round(G.world.player.mandato), ok:G.world.player.caja>=20 && G.world.player.mandato>=30},
+      {name:'Objetivo', text:OBJ[G.plan.objective].name, ok:r.objectiveOk}
+    ];
+  }
+  if(e.id==='interna'){
+    return [
+      {name:'Mandato', text:'Mandato '+Math.round(G.world.player.mandato)+'/100', ok:G.world.player.mandato>=50},
+      {name:'Base', text:'Afiliados '+fmtN(G.world.player.afiliados), ok:G.world.player.afiliados>=G.rama.aff*0.85},
+      {name:'Costo', text:'Caja '+Math.round(G.world.player.caja), ok:G.world.player.caja>=20},
+      {name:'Objetivo', text:OBJ[G.plan.objective].name, ok:r.objectiveOk}
+    ];
+  }
+  return defaultClauses(e,r);
+}
+
+function applyEventEffect(e,r){
+  var w=G.world, p=w.player;
+  var mult=r.outcome==='win'?1.03:(r.outcome==='partial'?1.0:0.94);
+  p.afiliados=Math.max(1,Math.round(p.afiliados*mult));
+  if(r.outcome==='win'){
+    p.mandato=clamp(p.mandato+4,0,100);
+    p.caja=clamp(p.caja+6,0,100);
+    p.reputacion=clamp(p.reputacion+3,0,100);
+  } else if(r.outcome==='partial'){
+    p.mandato=clamp(p.mandato-1,0,100);
+    p.caja=clamp(p.caja+1,0,100);
+  } else {
+    p.mandato=clamp(p.mandato-8,0,100);
+    p.caja=clamp(p.caja-8,0,100);
+    p.reputacion=clamp(p.reputacion-4,0,100);
+  }
+  if(e.id==='cierre'){
+    if(r.outcome==='win'){ w.company.cerrada=false; w.company.utilidad=clamp(w.company.utilidad+5,0,100); }
+    else if(r.outcome==='partial'){ w.company.cerrada=false; w.company.utilidad=clamp(w.company.utilidad+2,0,100); }
+    else { w.company.cerrada=true; w.company.utilidad=10; p.afiliados=Math.max(1,Math.round(p.afiliados*0.8)); }
+  }
+  if(e.id==='detenido'){
+    if(r.outcome==='win'){ w.state.repression=clamp(w.state.repression-3,0,100); p.reputacion=clamp(p.reputacion+2,0,100); }
+    else if(r.outcome==='partial'){ w.state.repression=clamp(w.state.repression+2,0,100); }
+    else { w.state.repression=clamp(w.state.repression+8,0,100); p.mandato=clamp(p.mandato-6,0,100); }
+  }
+  if(e.id==='interna'){
+    if(r.outcome==='win'){ p.mandato=clamp(p.mandato+6,0,100); }
+    else if(r.outcome==='partial'){ p.mandato=clamp(p.mandato-2,0,100); }
+    else { p.mandato=clamp(p.mandato-10,0,100); w.rival.afiliados=Math.round(w.rival.afiliados*1.05); }
+  }
+  if(e.id==='politica'){
+    if(r.outcome==='win'){ w.state.reforma=true; w.state.repression=clamp(w.state.repression-5,0,100); }
+    else if(r.outcome==='partial'){ w.state.reforma=false; }
+    else { w.state.reforma=false; w.state.repression=clamp(w.state.repression+8,0,100); }
+  }
+  if(e.id==='prensa'){
+    w.media.favorabilidad=clamp(w.media.favorabilidad+(r.outcome==='win'?8:(r.outcome==='partial'?0:-8)),0,100);
+  }
+  if(e.id==='central' || e.id==='cooptacion'){
+    w.rival.relation=clamp(w.rival.relation+(r.outcome==='win'?10:(r.outcome==='partial'?0:-10)),-100,100);
+  }
+  if(e.id==='salud'){
+    w.company.riesgo=clamp(w.company.riesgo+(r.outcome==='win'?-5:(r.outcome==='partial'?0:10)),0,100);
+  }
+  if(e.id==='cadena'){
+    w.company.reemplazantes=clamp(w.company.reemplazantes+(r.outcome==='win'?-3:(r.outcome==='partial'?0:5)),0,100);
+  }
+  if(e.id==='arbitraje'){
+    if(r.outcome==='win'){ p.reputacion=clamp(p.reputacion+4,0,100); }
+    else if(r.outcome==='partial'){ p.mandato=clamp(p.mandato-2,0,100); }
+    else { p.mandato=clamp(p.mandato-6,0,100); }
+  }
+  if(e.id==='cacerolada'){
+    w.community.apoyo=clamp(w.community.apoyo+(r.outcome==='win'?8:(r.outcome==='partial'?0:-6)),0,100);
+  }
+  if(e.id==='reconocimiento'){
+    if(r.outcome==='win'){ w.company.reconocido=true; p.afiliados=Math.round(p.afiliados*1.02); }
+    else if(r.outcome==='partial'){ w.company.reconocido=false; }
+  }
+  if(e.id==='finanzas'){
+    if(r.outcome==='win'){ w.company.utilidad=clamp(w.company.utilidad+5,0,100); w.company.riesgo=clamp(w.company.riesgo-5,0,100); }
+    else if(r.outcome==='partial'){ w.company.riesgo=clamp(w.company.riesgo+3,0,100); }
+    else { w.company.utilidad=10; w.company.riesgo=100; p.afiliados=Math.max(1,Math.round(p.afiliados*0.9)); }
+  }
+  if(e.id==='jubilacion'){
+    p.caja=clamp(p.caja+(r.outcome==='win'?4:(r.outcome==='partial'?0:-4)),0,100);
+  }
+  if(e.id==='docencia'){
+    w.media.favorabilidad=clamp(w.media.favorabilidad+(r.outcome==='win'?5:(r.outcome==='partial'?0:-5)),0,100);
+  }
+  if(e.id==='transporte'){
+    w.company.utilidad=clamp(w.company.utilidad+(r.outcome==='win'?5:(r.outcome==='partial'?0:-5)),0,100);
+  }
+}
+
+function finishEvent(){
+  var e=G.current.event, ctx=G.current.ctx;
+  if(e.id!=='paritaria' && !ctx.jobs) ctx.jobs=ctx.outcome==='win'?100:(ctx.outcome==='partial'?70:0);
+  var r={
+    event:e,
+    outcome:ctx.outcome,
+    pressure:ctx.pressure,
+    resistance:ctx.resistance,
+    score:ctx.score,
+    concession:ctx.concession,
+    offer:ctx.offer,
+    jobs:ctx.jobs,
+    horas:ctx.horas,
+    recon:ctx.recon,
+    triggered:G.current.triggered||[]
+  };
+  r.objectiveOk=evaluateObjective(r);
+  r.clauses=makeClauses(e,r);
+  applyEventEffect(e,r);
+  G.result=r;
+  G.lastOutcome=r.outcome;
+  G.stats[r.outcome]++;
+  G.stats.events++;
+  if(G.eventIndex<G.agenda.length) G.agenda[G.eventIndex].done=true;
+  G.eventIndex++;
+  G.log.unshift({date:fmtDate(G.world.date),text:e.title+' · '+(r.outcome==='win'?'Victoria':r.outcome==='partial'?'Parcial':'Derrota'),kind:'fin'});
+  G.screen='result';
+  render();
+}
+
+function renderEvent(){
+  if(!G.current) { G.screen='agenda'; return renderAgenda(); }
+  var e=G.current.event, ph=G.current.phase;
+  var html='<div class="masthead-scene">';
+  var ROS=['I','II','III'];
+  html+='<div class="scene-kicker">'+G.world.year+' · '+fmtDate(G.world.date)+' · Acto '+ROS[ph]+' de 3</div>';
+  html+='<div class="event-kicker">'+e.name+' · '+e.arena+' vs '+e.opponent+'</div>';
+  html+='<h2>'+e.title+'</h2>';
+  html+='<p>'+e.text+'</p>';
+  html+='<div class="scene-meta"><span class="pill amber">'+G.rama.name+'</span><span class="pill">Presión: '+Math.round(G.current.ctx.pressure)+'</span><span class="pill">Resistencia: '+Math.round(G.current.ctx.resistance)+'</span><span class="pill">Plan: '+TAC[G.plan.tactic].name+'</span></div>';
+  html+='</div>';
+
   html+='<div class="grid g2">';
   html+='<div class="card"><h2>El mundo</h2>'+renderWorldPanel()+'</div>';
   html+='<div class="card"><h2>Plan activo</h2>'+renderPlanSummary()+'</div>';
   html+='</div>';
-  html+='<div class="card" style="margin-top:12px"><h2>Lo que pasa</h2><div class="phase-scene">'+G.lastReport+'</div><button class="primary" onclick="nextPhase()">'+(G.phase<2?'Siguiente fase':'Cerrar contrato')+'</button></div>';
+
+  html+='<div class="card" style="margin-top:12px"><h2>'+e.acts[ph]+'</h2>';
+  if(ph===0){
+    html+='<div class="phase-scene"><p>'+e.text+'</p><p><b>Primer acto.</b> El caso está armado. La conducción ya decidió su plan y sus reglas; el mundo reacciona según esas condiciones.</p></div>';
+  } else if(ph===1){
+    var trig=G.current.triggered||[];
+    html+='<div class="phase-scene"><p><b>Segundo acto.</b> '+ (trig.length? 'Se activan las reglas: '+trig.map(function(r){return CONDS[r.cond].name+' → '+ACCIONS[r.accion].name;}).join('; ')+'.' : 'Ninguna regla se activa; la presión se define por los terrenos y el estado del mundo.') +'</p><p>Presión '+Math.round(G.current.ctx.pressure)+' · Resistencia '+Math.round(G.current.ctx.resistance)+' · Concesiones '+G.current.ctx.concession+'.</p></div>';
+  } else {
+    html+='<div class="phase-scene"><p><b>Tercer acto.</b> El desenlace se cierra con la oferta o la presión acumulada. Resultado previsto: <b>'+(G.current.ctx.outcome==='win'?'Victoria':G.current.ctx.outcome==='partial'?'Parcial':'Derrota')+'</b>.</p><p>Presión '+Math.round(G.current.ctx.pressure)+' · Resistencia '+Math.round(G.current.ctx.resistance)+' · Puntaje '+Math.round(G.current.ctx.score)+'.</p></div>';
+  }
+  html+='<button class="primary" onclick="nextPhase()">'+(ph===0?'Comenzar acto II':(ph===1?'Ir al acto III':'Ver resultado'))+'</button>';
+  html+='</div>';
+
   html+='<div class="card" style="margin-top:12px"><h2>Crónica</h2>'+renderLog()+'</div>';
   return html;
+}
+
+function renderResult(){
+  var r=G.result;
+  if(!r) { G.screen='agenda'; return renderAgenda(); }
+  var e=r.event;
+  var label=r.outcome==='win'?'Victoria':r.outcome==='partial'?'Parcial':'Derrota';
+  var html='<div class="masthead-scene">';
+  html+='<div class="scene-kicker">'+G.world.year+' · '+fmtDate(G.world.date)+' · Informe</div>';
+  html+='<h2 class="big-outcome '+r.outcome+'">'+label+'</h2>';
+  html+='<p>'+e.title+'. Presión '+Math.round(r.pressure)+' / Resistencia '+Math.round(r.resistance)+' · Puntaje '+Math.round(r.score)+'.</p>';
+  html+='<div class="scene-meta"><span class="pill amber">'+(e.id==='paritaria'?'Contrato':'Resultado')+'</span><span class="pill">Caja '+Math.round(G.world.player.caja)+'</span><span class="pill">Mandato '+Math.round(G.world.player.mandato)+'</span><span class="pill">Afiliados '+fmtN(G.world.player.afiliados)+'</span></div>';
+  html+='</div>';
+
+  html+='<div class="grid g2" style="margin-top:12px">';
+  html+='<div class="card"><h2>'+(e.id==='paritaria'?'Contrato':'Resultado')+'</h2><div class="contract-grid">';
+  r.clauses.forEach(function(cl){
+    html+='<div class="clause '+(cl.ok?'ok':'no')+'"><b>'+esc(cl.name)+'</b><span>'+esc(cl.text)+'</span></div>';
+  });
+  html+='</div></div>';
+  html+='<div class="card"><h2>Objetivo</h2>';
+  html+='<div class="objective-row"><span>'+esc(OBJ[G.plan.objective].name)+'</span><span class="'+(r.objectiveOk?'yes':'no')+'">'+(r.objectiveOk?'Sí':'No')+'</span></div>';
+  html+='<div class="objective-row"><span>Reglas activadas</span><span class="'+(r.triggered.length?'yes':'no')+'">'+(r.triggered.length?r.triggered.length:'Ninguna')+'</span></div>';
+  html+='</div></div>';
+  html+='</div>';
+
+  html+='<div class="card" style="margin-top:12px"><h2>Informe</h2>';
+  html+='<div class="report"><b>Qué pasó</b><p>'+e.text+' La conducción actuó según su plan y sus reglas. El resultado se deriva de la presión, la resistencia, las concesiones y el estado del mundo.</p></div>';
+  html+='<div class="report"><b>Por qué</b><p>'+(r.triggered.length?'Se activaron reglas: '+r.triggered.map(function(x){return CONDS[x.cond].name+' → '+ACCIONS[x.accion].name;}).join('; ')+'.':'Ninguna regla se activó. La táctica y la formación marcaron los terrenos.')+'</p></div>';
+  html+='<div class="report"><b>Qué aprendiste</b><p>Compará el resultado con el plan: ¿la formación cubrió el terreno? ¿la táctica y el estilo ayudaron? ¿las reglas se activaron cuando hacían falta? ¿el costo de caja o mandato afectó el objetivo?</p></div>';
+  html+='</div>';
+
+  html+='<div class="card" style="margin-top:12px"><h2>Crónica completa</h2>'+renderLog()+'</div>';
+  html+='<div class="plan-save">';
+  if(G.eventIndex<G.agenda.length) html+='<button class="primary" onclick="nextAfterResult()">Siguiente encuentro</button>';
+  else html+='<button class="primary" onclick="goBalance()">Ver balance del año</button>';
+  html+='<button class="ghost" onclick="openPlan()">Ajustar plan</button> <button class="ghost" onclick="newGame(G.rama.id)">Nueva partida</button>';
+  html+='</div>';
+  return html;
+}
+
+function nextAfterResult(){
+  if(G.eventIndex<G.agenda.length){ G.screen='agenda'; render(); }
+  else { G.screen='balance'; render(); }
+}
+
+function goBalance(){
+  G.screen='balance';
+  render();
+}
+
+function renderBalance(){
+  var y=G.world.year;
+  var html='<div class="masthead-scene">';
+  html+='<div class="scene-kicker">Año '+y+' · balance</div>';
+  html+='<h2>Balance del año</h2>';
+  html+='<p>El tiempo avanza. Este es el balance de '+y+'; después se abre la agenda del año '+(y+1)+'. Las cifras son acumuladas. No hay final obligatorio.</p>';
+  html+='<div class="scene-meta"><span class="pill amber">'+G.rama.name+'</span><span class="pill">'+(G.world.year-2026+1)+' años</span><span class="pill">'+(G.stats.win)+' victorias</span><span class="pill">'+(G.stats.partial)+' parciales</span><span class="pill">'+(G.stats.loss)+' derrotas</span></div>';
+  html+='</div>';
+
+  html+='<div class="card"><h2>Cifras acumuladas</h2><div class="balance-grid">';
+  html+='<div class="stat-box"><b>'+G.stats.events+'</b><span>Encuentros</span></div>';
+  html+='<div class="stat-box"><b>'+G.stats.win+'</b><span>Victorias</span></div>';
+  html+='<div class="stat-box"><b>'+G.stats.partial+'</b><span>Parciales</span></div>';
+  html+='<div class="stat-box"><b>'+G.stats.loss+'</b><span>Derrotas</span></div>';
+  html+='</div></div>';
+
+  html+='<div class="grid g2" style="margin-top:12px">';
+  html+='<div class="card"><h2>El mundo</h2>'+renderWorldPanel()+'</div>';
+  html+='<div class="card"><h2>Plan activo</h2>'+renderPlanSummary()+'</div>';
+  html+='</div>';
+
+  html+='<div class="plan-save"><button class="primary" onclick="nextYear()">Avanzar a '+(y+1)+'</button> <button class="ghost" onclick="openPlan()">Ajustar plan</button> <button class="ghost" onclick="newGame(G.rama.id)">Nueva partida</button></div>';
+  return html;
+}
+
+function nextYear(){
+  if(!G.world) return;
+  G.world.year++;
+  G.world.date=new Date(G.world.year,0,1);
+  G.agenda=generateAgenda(G.world.year);
+  G.eventIndex=0;
+  G.screen='agenda';
+  render();
 }
 
 function renderWorldPanel(){
@@ -837,9 +1274,9 @@ function renderWorldPanel(){
   return '<div class="actor-grid">'+
     row('Empresa', w.company.name, ['Utilidad '+Math.round(w.company.utilidad), 'Riesgo '+Math.round(w.company.riesgo), 'Oferta '+w.company.oferta.toFixed(1)+'%'])+
     row('Estado', 'Represión y política', ['Represión '+Math.round(w.state.repression), 'Popularidad '+Math.round(w.state.popularidad), 'Reforma '+(w.state.reforma?'sí':'no')])+
+    row('Justicia', 'Amparos y litigio', ['Demanda '+w.court.demanda, 'Presión '+Math.round(w.court.presion), w.court.estado])+ 
     row('Prensa', 'Agenda y ambientación', ['Favorabilidad '+Math.round(w.media.favorabilidad), 'Presión '+Math.round(w.media.presion), w.media.historia||'Sin historia destacada'])+
     row('Base y comunidad', 'Apoyo y tensión', ['Apoyo '+Math.round(w.community.apoyo), 'Tensión '+Math.round(w.community.tension)])+
-    row('Justicia', 'Amparos y litigio', ['Demanda '+w.court.demanda, 'Presión '+Math.round(w.court.presion), w.court.estado])+
     row('Sindicato rival', w.rival.name, ['Afiliados '+fmtN(w.rival.afiliados), 'Relación '+(w.rival.relation>=0?'+':'')+w.rival.relation])+
   '</div>';
 }
@@ -859,219 +1296,15 @@ function renderPlanSummary(){
 
 function renderLog(){
   if(!G.log.length) return '<p class="dim">Todavía no hay crónica.</p>';
-  return G.log.slice(0,20).map(function(l){
+  return G.log.slice(0,30).map(function(l){
     return '<div class="log-line '+(l.kind==='fin'?'kind-fin':'')+'"><span class="meta">'+l.date+'</span>'+esc(l.text)+'</div>';
   }).join('');
-}
-
-function nextPhase(){
-  if(!G || G.result || G.screen!=='sim') return;
-  if(G.phase===0){ resolveMesa(); G.phase=1; G.world.date.setDate(G.world.date.getDate()+10); }
-  else if(G.phase===1){ resolvePresion(); G.phase=2; G.world.date.setDate(G.world.date.getDate()+10); }
-  else if(G.phase===2){ resolveContrato(); G.screen='result'; G.phase=3; G.world.date.setDate(G.world.date.getDate()+30); }
-  recompute();
-  render();
-}
-
-function recompute(){
-  var p=G.world.player;
-  p.mandato=clamp(p.mandato,0,100);
-  p.caja=clamp(p.caja,0,100);
-  p.reputacion=clamp(p.reputacion,0,100);
-  p.afiliados=Math.max(1,Math.round(p.afiliados));
-}
-
-function resolveMesa(){
-  var w=G.world, p=w.player, c=w.company, s=w.state, m=w.media, com=w.community;
-  var leverage=(p.arenas.Mesa-50)*0.8+(p.mandato-50)/15+(com.apoyo-50)/25+(m.favorabilidad-50)/30;
-  var resist=(c.tolerancia-50)*0.8+(c.utilidad-50)/25+(s.repression-35)/15;
-  var swing=leverage-resist;
-  var offer=c.oferta;
-  if(swing>10) offer+=5+Math.floor(rnd()*4);
-  else if(swing>0) offer+=2+Math.floor(rnd()*3);
-  else offer-=1;
-  var rule=null;
-  for(var i=0;i<G.plan.rules.length;i++) if(G.plan.rules[i].cond==='empresa_problemas'){ rule=G.plan.rules[i]; break; }
-  if(rule && (c.utilidad<40 || c.riesgo>70)){
-    if(rule.accion==='conceder'||rule.accion==='negociar') offer+=2;
-  }
-  c.oferta=clamp(offer,1,25);
-  addLog('La patronal abre en '+c.oferta.toFixed(1)+'%. La conducción exige 12%.', 'mesa');
-  if(swing>10) addLog('La mesa templa: la conducción gana espacio para negociar.', 'mesa');
-  else if(swing>-4) addLog('La mesa se tensa, pero mantienen el canal.', 'mesa');
-  else addLog('La patronal resiste: la oferta no mejora y la base empieza a presionar.', 'mesa');
-  if(swing>10) p.reputacion=clamp(p.reputacion+2,0,100);
-  else if(swing<-4) p.mandato=clamp(p.mandato-2,0,100);
-  G.lastReport='<p><b>La mesa.</b> La patronal abre en '+c.oferta.toFixed(1)+'% contra una exigencia de 12%. '+
-    (swing>10?'La conducción logra espacio para negociar, pero el acuerdo todavía está lejos.':
-    swing>-4?'El encuentro es táctico: no hay avance grande, pero no hay ruptura.':
-    'La resistencia patronal es fuerte. La mesa no resuelve el conflicto; solo fija la próxima presión.')+
-    '</p><p><b>Actores.</b> La empresa mide su utilidad y su riesgo. El Estado observa desde la sombra. La prensa busca una historia. La comunidad escucha.</p>';
-}
-
-function applyAction(accion){
-  var w=G.world, p=w.player, c=w.company, s=w.state, m=w.media;
-  if(accion==='escalar'){
-    p.arenas.Calle=clamp(p.arenas.Calle+4,5,95);
-    p.caja=clamp(p.caja-2,0,100);
-    s.repression=clamp(s.repression+3,0,100);
-    addLog('Regla activada: escalar a la calle. La presión crece, pero también el costo y la represión.', 'regla');
-  } else if(accion==='justicia'){
-    p.arenas.Legal=clamp(p.arenas.Legal+5,5,95);
-    c.riesgo=clamp(c.riesgo+4,0,100);
-    w.court.demanda++;
-    w.court.presion=clamp(w.court.presion+8,0,100);
-    w.court.estado='trámite judicial';
-    addLog('Regla activada: ir a la justicia. La empresa entra en un proceso, con costos y demoras.', 'regla');
-  } else if(accion==='campania'){
-    p.arenas.Opinion=clamp(p.arenas.Opinion+6,5,95);
-    m.favorabilidad=clamp(m.favorabilidad+4,0,100);
-    p.caja=clamp(p.caja-2,0,100);
-    addLog('Regla activada: campaña pública. El tema sale del árbitro y entra en la agenda.', 'regla');
-  } else if(accion==='conceder'){
-    c.oferta=clamp(c.oferta+2,1,25);
-    p.mandato=clamp(p.mandato-2,0,100);
-    addLog('Regla activada: conceder. Se mejoró la oferta, pero se pagó con mandato.', 'regla');
-  } else if(accion==='negociar'){
-    c.oferta=clamp(c.oferta+1,1,25);
-    addLog('Regla activada: seguir negociando. La mesa mantuvo el canal.', 'regla');
-  }
-}
-
-function resolvePresion(){
-  var w=G.world, p=w.player, c=w.company, s=w.state, m=w.media, com=w.community;
-  var arena=G.plan.tactic==='calle'?'Calle':(G.plan.tactic==='opinion'?'Opinion':(G.plan.tactic==='justicia'?'Legal':'Mesa'));
-  var base=p.arenas[arena]*0.8+(com.apoyo-50)*0.5+(m.favorabilidad-50)*0.4+(p.mandato-50)*0.6;
-  var response=c.tolerancia*0.5+s.repression*0.5+c.reemplazantes*0.8+(w.court.presion-15)*0.1-(com.apoyo-50)*0.3;
-  var triggered=[];
-  G.plan.rules.forEach(function(r){
-    var active=false;
-    if(r.cond==='oferta_baja' && c.oferta<8) active=true;
-    if(r.cond==='represion_alta' && s.repression>60) active=true;
-    if(r.cond==='prensa_hostil' && m.favorabilidad<40) active=true;
-    if(r.cond==='empresa_problemas' && (c.utilidad<40 || c.riesgo>70)) active=true;
-    if(r.cond==='base_crisis' && (p.mandato<45 || p.afiliados/G.rama.workers<0.25)) active=true;
-    if(active){ triggered.push(r); applyAction(r.accion); }
-  });
-  var success=base>response+3;
-  if(success){
-    c.oferta=clamp(c.oferta+3+Math.floor(rnd()*4),1,25);
-    c.riesgo=clamp(c.riesgo+5,0,100);
-    s.repression=clamp(s.repression+4,0,100);
-    m.favorabilidad=clamp(m.favorabilidad+4,0,100);
-    p.caja=clamp(p.caja-3,0,100);
-    addLog('La presión funcionó: la patronal mejora la oferta y entra en pánico operativo.', 'presion');
-  } else {
-    p.mandato=clamp(p.mandato-4,0,100);
-    com.apoyo=clamp(com.apoyo-4,0,100);
-    c.oferta=clamp(c.oferta+1,1,25);
-    addLog('La presión no alcanzó: la patronal aguanta y la base se frustra.', 'presion');
-  }
-  addLog('La empresa recalcula su posición; el Estado observa la represión; la prensa mide el titular; la comunidad mide el apoyo.', 'presion');
-  if(triggered.length) addLog('Se activaron '+(triggered.length)+' reglas condicionales durante la presión.', 'regla');
-  G.lastReport='<p><b>La presión.</b> '+(success?'La movilización y la agenda pública alcanzaron. La patronal mejora la oferta, pero el costo político y la represión suben.':'La presión no alcanzó. La patronal aguanta, la base se frustra y el mandato se debilita.')+
-    '</p><p><b>Reglas.</b> '+(triggered.length?'Se activaron condiciones del plan: '+triggered.map(function(r){return CONDS[r.cond].name+' → '+ACCIONS[r.accion].name;}).join('; ')+'.':'Ninguna regla condicional se activó.')+
-    '</p><p><b>Actores.</b> La empresa recalcula su posición; el Estado observa la represión; la prensa mide el titular; la comunidad mide el apoyo.</p>';
-}
-
-function resolveContrato(){
-  var w=G.world, p=w.player, c=w.company, s=w.state, m=w.media, com=w.community;
-  var offer=c.oferta;
-  var pressureArena=G.plan.tactic==='calle'?'Calle':(G.plan.tactic==='opinion'?'Opinion':(G.plan.tactic==='justicia'?'Legal':'Mesa'));
-  var pressure=clamp(p.arenas[pressureArena]-40+(com.apoyo-50)*0.25+(m.favorabilidad-50)*0.2,0,60);
-  var accepted=offer>=7 && (pressure>35 || c.riesgo<60);
-  var outcome;
-  if(offer>=10 && pressure>=35) outcome='win';
-  else if(offer>=7 || pressure>=25) outcome='partial';
-  else outcome='loss';
-  var jobs=outcome==='win'?100:(outcome==='partial'?70:0);
-  var horas=outcome==='win'?'Jornada completa':(outcome==='partial'?'Jornada parcial':'Sin reconocimiento');
-  var recon=outcome==='win'||outcome==='partial'?'Sindicato reconocido':'Sin reconocimiento';
-  G.result={
-    outcome:outcome,
-    offer:offer,
-    pressure:pressure,
-    jobs:jobs,
-    clauses:[
-      {name:'Salario', text:offer.toFixed(1)+'%', ok:accepted},
-      {name:'Puestos', text:jobs+'% de los puestos protegidos', ok:jobs>0},
-      {name:'Horas', text:horas, ok:outcome!=='loss'},
-      {name:'Reconocimiento', text:recon, ok:outcome!=='loss'}
-    ],
-    objectives:{
-      salario: offer>=10,
-      puestos: jobs>=70,
-      estabilidad: s.repression<65 && c.riesgo<75,
-      mandato: p.mandato>=50
-    }
-  };
-  p.afiliados=Math.round(p.afiliados*(outcome==='win'?1.03:(outcome==='partial'?1.0:0.92)));
-  p.caja=clamp(p.caja+(outcome==='win'?10:(outcome==='partial'?0:-10)),0,100);
-  p.mandato=clamp(p.mandato+(outcome==='win'?8:(outcome==='partial'?-2:-12)),0,100);
-  w.wageIndex=Math.round(w.wageIndex*(1+(offer-3)/100));
-  c.utilidad=clamp(c.utilidad+(outcome==='win'?-8:0),0,100);
-  c.riesgo=clamp(c.riesgo+(outcome==='win'?10:0),0,100);
-  s.repression=clamp(s.repression+(outcome==='win'?3:0),0,100);
-  m.favorabilidad=clamp(m.favorabilidad+(outcome==='win'?5:0),0,100);
-  var secrets=[
-    'La empresa había comprado a un proveedor para blandir la solidaridad.',
-    'El Estado esperaba un conflicto para mostrar gestión.',
-    'La prensa tenía un filtro de la propia patronal.',
-    'Un cuadro de la base estaba copado por la lista opositora.'
-  ];
-  G.secrets=secrets.slice(0,2);
-  G.log.unshift({date:fmtDate(w.date),text:'Contrato cerrado: '+offer.toFixed(1)+'% · '+(outcome==='win'?'Victoria':outcome==='partial'?'Parcial':'Derrota'),kind:'fin'});
-  G.lastReport='<p><b>El contrato.</b> La oferta final fue '+offer.toFixed(1)+'%. La presión acumulada fue '+Math.round(pressure)+'/60. '+
-    (outcome==='win'?'La conducción logra un acuerdo favorable y la empresa cede antes de un cierre más caro.':
-    outcome==='partial'?'Se alcanza un acuerdo parcial: hay concesiones, pero quedan riesgos y reclamos.':
-    'No hay acuerdo suficiente. La patronal impone sus condiciones o el conflicto se extiende.')+
-    '</p><p><b>Consecuencias.</b> Salario real: '+w.wageIndex.toFixed(1)+'. Afiliados: '+fmtN(p.afiliados)+'. Mandato: '+Math.round(p.mandato)+'. Riesgo de cierre: '+Math.round(c.riesgo)+'.</p>';
-}
-
-function renderResult(){
-  var r=G.result, w=G.world, p=w.player, c=w.company;
-  var label=r.outcome==='win'?'Victoria':r.outcome==='partial'?'Parcial':'Derrota';
-  var html='<div class="masthead-scene">';
-  html+='<div class="scene-kicker">Informe final · '+fmtDate(w.date)+'</div>';
-  html+='<h2 class="big-outcome '+r.outcome+'">'+label+'</h2>';
-  html+='<p>El contrato se cerró en '+r.offer.toFixed(1)+'%. La presión acumulada fue '+Math.round(r.pressure)+'/60. '+
-    (r.outcome==='win'?'La conducción sostió su posición y la empresa cedió.':
-    r.outcome==='partial'?'Hubo concesiones, pero no todo lo pedido.':
-    'La patronal impuso sus condiciones y la base quedó golpeada.')+'</p>';
-  html+='<div class="scene-meta"><span class="pill amber">Salario real '+w.wageIndex.toFixed(1)+'</span><span class="pill">Afiliados '+fmtN(p.afiliados)+'</span><span class="pill">Mandato '+Math.round(p.mandato)+'</span><span class="pill">Riesgo cierre '+Math.round(c.riesgo)+'</span></div>';
-  html+='</div>';
-
-  html+='<div class="grid g2" style="margin-top:12px">';
-  html+='<div class="card"><h2>Contrato</h2><div class="contract-grid">';
-  r.clauses.forEach(function(cl){
-    html+='<div class="clause '+(cl.ok?'ok':'no')+'"><b>'+esc(cl.name)+'</b><span>'+esc(cl.text)+'</span></div>';
-  });
-  html+='</div></div>';
-  html+='<div class="card"><h2>Objetivos</h2>';
-  Object.keys(OBJ).forEach(function(k){
-    var ok=r.objectives[k];
-    html+='<div class="objective-row"><span>'+esc(OBJ[k].name)+'</span><span class="'+(ok?'yes':'no')+'">'+(ok?'Sí':'No')+'</span></div>';
-  });
-  html+='</div></div>';
-  html+='</div>';
-
-  html+='<div class="card" style="margin-top:12px"><h2>Informe</h2>';
-  html+='<div class="report"><b>Qué pasó</b><p>'+G.lastReport+'</p></div>';
-  html+='<div class="report"><b>Por qué</b><p>La oferta final dependió de la mesa, la presión y las reglas activadas. La formación y la táctica marcaron qué terrenos podés usar; el estilo y el objetivo definieron qué se consideró una buena salida.</p></div>';
-  html+='<div class="report"><b>Qué aprendiste</b><p>Compará el resultado con el plan: ¿las reglas se activaron cuando hacía falta? ¿la formación cubrió el terreno de la presión? ¿el estilo ayudó o costó mandato y caja?</p></div>';
-  html+='</div>';
-
-  html+='<div class="card" style="margin-top:12px"><h2>Secretos del caso</h2><div class="secrets"><b>Lo que nadie contaba</b><ul>'+G.secrets.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></div></div>';
-
-  html+='<div class="card" style="margin-top:12px"><h2>Crónica completa</h2>'+renderLog()+'</div>';
-  html+='<button class="primary" style="margin:14px 0 30px;padding:14px 22px;font-size:14px" onclick="newGame(G.rama.id)">Nueva partida</button>';
-  return html;
 }
 
 function boot(){ newGame('metal'); }
 if(typeof document!=='undefined') boot();
 if(typeof module!=='undefined' && module.exports){
-  module.exports={newGame:newGame, startSim:startSim, nextPhase:nextPhase, getG:function(){return G;}, render:render, resolveMesa:resolveMesa, resolvePresion:resolvePresion, resolveContrato:resolveContrato};
+  module.exports={newGame:newGame, startGame:startGame, openEvent:openEvent, nextPhase:nextPhase, finishEvent:finishEvent, nextAfterResult:nextAfterResult, goBalance:goBalance, nextYear:nextYear, openPlan:openPlan, closePlan:closePlan, getG:function(){return G;}, render:render, generateAgenda:generateAgenda, EVENTOS:EVENTOS};
 }
 </script>
 </body>
