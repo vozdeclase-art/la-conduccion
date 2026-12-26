@@ -1,37 +1,36 @@
-# La Conducción — Crónica de luchas
+# La Conducción — simulador de mundo laboral
 
-Un simulador móvil, primero en pantalla. Sos un observador: no elegís estrategias ni decidís el conflicto. Avanzás el tiempo —1 día, 1 semana o 1 mes— y leé cómo se mueve la crónica, las entidades y sus personajes.
+Un solo archivo HTML, mobile first. El humano observa y avanza el tiempo. No hay botones de decisión: el mundo se simula.
 
-**Jugá:** https://vozdeclase-art.github.io/la-conduccion/
+## Qué hay
 
-## Cómo se usa
+- **17 entidades**: sindicatos (metal, docentes, camioneros), empresas (Metalúrgica Sur, Concesión de Transporte), partidos (izquierda, centro, conservador), cámaras (Diputados, Senadores), central sindical, medios (La Voz de la Provincia, Radio La Base), tribunales (Laboral, Supremo), comunidad (Barrio Alto) y el Gobierno / Ministerio de Trabajo.
+- **34 personajes** con rol, edad, tono, postura, rasgos (liderazgo, agresividad, pragmatismo, lealtad), ánimo, energía y una agenda propia.
+- **Simulación continua**: todos los personajes y todas las entidades actúan cada día. Cada 7 días pasa una fase semanal; al cambiar de mes pasa una fase mensual. Hay temporadas y elecciones cada 4 años en octubre.
+- **Mundo**: inflación, desempleo, tensión, tono de prensa, apoyo público y confianza cambian con las acciones. Las cámaras pueden crear leyes y los tribunales casos.
+- **Crónica generada**: las entradas no están escritas de antemano. Se producen de las acciones simuladas. La lista se mantiene en los últimos 600 registros.
+- **Fichas**: cada entidad muestra sus personajes y actos recientes; cada personaje muestra sus actos recientes y sus rasgos.
 
-- **Hoy:** fecha, botones para avanzar 1 día / 1 semana / 1 mes, estado del mundo y última crónica.
-- **Crónica:** todas las crónicas acumuladas, ordenadas de más reciente a más antigua. Tocá una para leerla completa.
-- **Actores:** cada entidad y sus personajes. Tocá una entidad para ver a sus personajes; tocá un personaje para leer su ficha.
-- No hay menús de decisión durante el conflicto. El jugador solo observa y presiona avanzar.
+## Controles
 
-## Contenido escrito a mano
+- **1 día**, **1 semana** o **1 mes** para avanzar la simulación.
+- **Hoy**: estado del mundo, entidades y últimas crónicas.
+- **Crónica**: registros generados por las acciones.
+- **Actores**: entidades y personajes; abrí una ficha para ver sus actos.
 
-- 6 entidades: La Conducción, Metalúrgica Sur, Ministerio de Trabajo, La Voz de la Provincia, Barrio Alto y Central Metalúrgica.
-- 20 personajes con nombre, rol, edad, tono, postura, ánimo, qué buscan y qué temen.
-- 42 crónicas entre 2026 y 2032, con efectos simples sobre el ánimo de entidades y personajes. Después del último registro, el tiempo sigue avanzando.
+La interfaz es de observación: no se elige táctica, formación ni casilla. El jugador solo mira y avanza el tiempo.
 
-La crónica no se genera automáticamente: está escrita. La mecánica es deliberadamente simple: avanzar el tiempo, sumar crónicas y mover estados de ánimo.
+## Verificación
 
-## Estilo
+Probado con Node y DOM simulado: 17 entidades, 34 personajes, avance de días/semanas/meses, apertura de fichas, 120 meses y run largo sin `NaN`; la crónica se mantiene acotada. El build se publica en GitHub Pages.
 
-Pantalla móvil primero, una columna, botones grandes y zona segura. Estilo de hemeroteca/piquete: tinta, papel, naranja de señalización, tipografía condensada para títulos y serif para la crónica. Sin plantillas genéricas.
+## Archivos
 
-## Otras versiones
-
-- **Versión completa anterior (eventos y planificación):** `sindicato-completo.html` — https://vozdeclase-art.github.io/la-conduccion/sindicato-completo.html
-- **Juego anterior con campaña de 10 años:** `sindicato-anterior.html` — https://vozdeclase-art.github.io/la-conduccion/sindicato-anterior.html
-
-## Créditos de logos
-
-Esta versión no usa logos externos: los sellos son tipográficos y hechos a mano.
+- `index.html` / `sindicato.html`: esta versión de simulación.
+- `sindicato-observador.html`: versión móvil anterior de observación con crónica escrita.
+- `sindicato-completo.html`: versión anterior con planificación y eventos.
+- `sindicato-anterior.html`: versión anterior de campaña de 10 años.
 
 ## Nota
 
-No hay cuentas ni servidores. Todo se juega en el navegador y los datos se pierden al recargar.
+Los textos de crónica se generan con plantillas a partir de los resultados de las acciones; la simulación de acciones, actores y efectos es el motor, no un guion fijo.
