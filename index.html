@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12150f">
-<title>La Conducción — Crónica de luchas</title>
+<title>La Conducción — Simulación de mundo laboral</title>
 <style>
+
 :root{
   --paper:#efe6d2;
   --paper2:#e7dcc3;
@@ -288,6 +289,27 @@ footer.foot{
   #app{margin-top:18px;margin-bottom:18px;border:3px solid var(--ink)}
   nav.nav{bottom:18px}
 }
+
+.world-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.world-card{border:1.5px solid var(--ink);background:rgba(255,255,255,.22);padding:10px}
+.world-card span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.world-card b{display:block;font-size:16px;line-height:1.15;margin-top:2px}
+.mini-bar{height:8px;border:1px solid var(--ink);background:var(--paper2);margin-top:5px}
+.mini-bar i{display:block;height:100%}
+.action-list{margin-top:8px}
+.action-item{border-top:1px dashed var(--line);padding:8px 0;font-size:12px;line-height:1.4}
+.action-item:first-child{border-top:none}
+.action-item .who{font-weight:900}
+.action-item .act{color:var(--orange2);font-weight:900;text-transform:uppercase;font-size:10px;letter-spacing:.08em}
+.action-item .res{color:var(--muted)}
+.trait-row{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:11px;padding:4px 0}
+.trait-bar{height:7px;border:1px solid var(--ink);background:var(--paper2)}
+.trait-bar i{display:block;height:100%}
+.season-pill{display:inline-block;border:1.5px solid var(--ink);padding:4px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.phase-line{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.day-strip{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.day-strip span{border:1.5px solid var(--ink);background:var(--paper3);padding:5px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+
 </style>
 </head>
 <body>
@@ -301,514 +323,677 @@ footer.foot{
   </nav>
 </div>
 <script>
-"use strict";
+'use strict';
+
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var SHIFTS = ['mañana','tarde','noche'];
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function rnd() { return Math.random(); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function fmtDate(d) { return d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear(); }
+function fmtNum(v) { return (Math.round(v * 10) / 10).toString(); }
+function seasonOf(d) {
+  var m = d.getMonth();
+  if (m >= 11 || m < 2) return 'verano';
+  if (m < 5) return 'otoño';
+  if (m < 7) return 'invierno';
+  return 'primavera';
+}
+function initials(name) {
+  var p = String(name || '').split(' ').filter(Boolean);
+  return ((p[0] || '?').charAt(0) + (p[p.length - 1] || '?').charAt(0)).toUpperCase();
+}
+
+var ACTIONS = {
+  rest: { label: 'Descanso', verb: 'descansa', target: 'el turno' },
+  negotiate: { label: 'Negociación', verb: 'negocia', target: 'con la contraparte' },
+  organize: { label: 'Organización', verb: 'organiza', target: 'con la base' },
+  mobilize: { label: 'Movilización', verb: 'moviliza', target: 'con la base' },
+  mediate: { label: 'Mediación', verb: 'media', target: 'entre las partes' },
+  communicate: { label: 'Comunicación', verb: 'comunica', target: 'con el público' },
+  investigate: { label: 'Investigación', verb: 'investiga', target: 'el caso' },
+  report: { label: 'Reporte', verb: 'reporta', target: 'la agenda' },
+  editorial: { label: 'Editorial', verb: 'redacta', target: 'la agenda' },
+  interview: { label: 'Entrevista', verb: 'interroga', target: 'la actualidad' },
+  legislate: { label: 'Legislación', verb: 'legisla', target: 'en la política' },
+  debate: { label: 'Debate', verb: 'debate', target: 'en la Cámara' },
+  vote: { label: 'Votación', verb: 'vota', target: 'en la Cámara' },
+  adjudicate: { label: 'Juicio', verb: 'juzga', target: 'el caso' },
+  dismiss: { label: 'Desestimar', verb: 'desestima', target: 'el caso' },
+  rule: { label: 'Resolución', verb: 'resuelve', target: 'el caso' },
+  regulate: { label: 'Regulación', verb: 'regular', target: 'la operación' },
+  produce: { label: 'Producción', verb: 'produce', target: 'la producción' },
+  cut: { label: 'Recorte', verb: 'recorta', target: 'la operación' },
+  campaign: { label: 'Campaña', verb: 'campaña', target: 'la opinión' },
+  support: { label: 'Apoyo', verb: 'apoya', target: 'la causa' },
+  attend: { label: 'Asistencia', verb: 'asiste', target: 'la convocatoria' },
+  inspect: { label: 'Inspección', verb: 'inspecciona', target: 'la operación' },
+  respond: { label: 'Respuesta', verb: 'responde', target: 'la situación' },
+  coordinate: { label: 'Coordinación', verb: 'coordina', target: 'los sectores' },
+  lobby: { label: 'Lobby', verb: 'presiona', target: 'la política' }
+};
 
 var ENTITIES = [
-  {id:'sindicato', name:'La Conducción', role:'Sindicato de la planta', monogram:'LC', color:'orange',
-    desc:'La organización que representa a los trabajadores de la planta. Tiene una base grande, una dirección cansada y una interna que no siempre coincide.',
-    mood:48, characters:['caro','muniz','pierretti','solano','dimas']},
-  {id:'patronal', name:'Metalúrgica Sur', role:'Patronal / empresa', monogram:'MP', color:'red',
-    desc:'La planta y la empresa. Necesita producción, evita conflictos y calcula cada concesión.',
-    mood:52, characters:['arce','quiroga','bordon','fischer']},
-  {id:'estado', name:'Ministerio de Trabajo', role:'Estado', monogram:'EST', color:'blue',
-    desc:'El Estado quiere estabilidad, pero también se expone a la presión social y política.',
-    mood:55, characters:['iribe','benitez','romero']},
-  {id:'prensa', name:'La Voz de la Provincia', role:'Prensa', monogram:'PNS', color:'blue',
-    desc:'La prensa busca titulares y justicia social. También busca vendas.',
-    mood:55, characters:['sosa','ardila','nunez']},
-  {id:'comunidad', name:'Barrio Alto', role:'Comunidad', monogram:'COM', color:'green',
-    desc:'La comunidad alrededor de la planta. Su apoyo pesa, pero también su cansancio.',
-    mood:68, characters:['ferreyra','ocampo','sofia']},
-  {id:'rival', name:'Central Metalúrgica', role:'Sindicato rival', monogram:'CTR', color:'red',
-    desc:'La central y otra dirigencia compiten por representar a los trabajadores. Hay alianzas y sospechas.',
-    mood:42, characters:['balcarce','paredes']}
+  { id: 'sind_metal', name: 'Sindicato de Metalúrgicos', kind: 'Sindicato', role: 'Representación de la planta', monogram: 'SM', desc: 'Organiza a la planta metalúrgica y negocia con la empresa y el Estado.', mood: 52, power: 55, chars: ['m1', 'm2'] },
+  { id: 'sind_doc', name: 'Sindicato de Docentes', kind: 'Sindicato', role: 'Educación', monogram: 'SD', desc: 'Defiene la escala docente y las condiciones de la escuela.', mood: 58, power: 50, chars: ['d1', 'd2'] },
+  { id: 'sind_cam', name: 'Sindicato de Camioneros', kind: 'Sindicato', role: 'Transporte de carga', monogram: 'SC', desc: 'Moviliza la ruta y negocia tarifas con la concesión.', mood: 48, power: 58, chars: ['c1', 'c2'] },
+  { id: 'metal_plant', name: 'Metalúrgica Sur', kind: 'Empresa', role: 'Planta metalúrgica', monogram: 'MS', desc: 'Produce, contrata y recorta según la demanda y los costos.', mood: 50, power: 65, chars: ['p1', 'p2'] },
+  { id: 'concesion', name: 'Concesión de Transporte', kind: 'Empresa', role: 'Rutas de carga', monogram: 'CT', desc: 'Opera las rutas y negocia con los camioneros.', mood: 48, power: 62, chars: ['t1', 't2'] },
+  { id: 'party_left', name: 'Partido de la Izquierda', kind: 'Partido', role: 'Política laboral', monogram: 'PI', desc: 'Campaña, negociación y propuestas en las cámaras.', mood: 55, power: 50, chars: ['l1', 'l2'] },
+  { id: 'party_center', name: 'Partido Centro', kind: 'Partido', role: 'Política de gobierno', monogram: 'PC', desc: 'Busca estabilidad, reformas moderadas y mayoría legislativa.', mood: 54, power: 58, chars: ['ce1', 'ce2'] },
+  { id: 'party_right', name: 'Partido Conservador', kind: 'Partido', role: 'Política de orden', monogram: 'PC', desc: 'Enfatiza orden, política fuerte y representación popular.', mood: 52, power: 54, chars: ['r1', 'r2'] },
+  { id: 'camara_diputados', name: 'Cámara de Diputados', kind: 'Cámara', role: 'Legislativo nacional', monogram: 'CD', desc: 'Debate, vota y legisla sobre la agenda política.', mood: 55, power: 60, chars: ['cd1', 'cd2'] },
+  { id: 'camara_senados', name: 'Cámara de Senadores', kind: 'Cámara', role: 'Legislativo provincial', monogram: 'CS', desc: 'Debate, vota y legisla desde la Cámara alta.', mood: 55, power: 58, chars: ['cs1', 'cs2'] },
+  { id: 'central', name: 'Central de Trabajadores', kind: 'Central', role: 'Coordinación sindical', monogram: 'CT', desc: 'Coordina a los sindicatos y media entre los actores.', mood: 60, power: 60, chars: ['ct1', 'ct2'] },
+  { id: 'prensa', name: 'La Voz de la Provincia', kind: 'Medio', role: 'Diario', monogram: 'LV', desc: 'Investiga, reporta y da línea editorial.', mood: 55, power: 55, chars: ['pv1', 'pv2'] },
+  { id: 'radio', name: 'Radio La Base', kind: 'Medio', role: 'Radio', monogram: 'RL', desc: 'Conversa, entrevista y mueve la opinión de la base.', mood: 54, power: 48, chars: ['rl1', 'rl2'] },
+  { id: 'tribunal_laboral', name: 'Tribunal Laboral', kind: 'Tribunal', role: 'Justicia laboral', monogram: 'TL', desc: 'Juzga demandas, casos y conflictos laborales.', mood: 58, power: 62, chars: ['cl1', 'cl2'] },
+  { id: 'tribunal_supremo', name: 'Tribunal Supremo', kind: 'Tribunal', role: 'Justicia máxima', monogram: 'TS', desc: 'Resuelve pleitos constitucionales y de gran alcance.', mood: 60, power: 72, chars: ['cm1', 'cm2'] },
+  { id: 'barrio', name: 'Barrio Alto', kind: 'Comunidad', role: 'Vecindad', monogram: 'BA', desc: 'Sostiene la vida del barrio y hace oír su voz.', mood: 55, power: 40, chars: ['b1', 'b2'] },
+  { id: 'gobierno', name: 'Gobierno / Ministerio de Trabajo', kind: 'Estado', role: 'Política pública', monogram: 'GO', desc: 'Regula, negocia y administra la política laboral.', mood: 55, power: 70, chars: ['g1', 'g2'] }
 ];
 
-var CHARACTERS = {
-  caro:{name:'Caro Beltrán', role:'Secretario general', age:54, tone:'Firme / cansado', stance:'Dirección', mood:45, entity:'sindicato',
-    note:'Lleva veinte años en la conducción. Quiere salvar el sindicato, pero se teme al enfrentamiento.',
-    wants:'Una salida institucional que conserve la organización.', fears:'Que la base lo pare o que la patronal cierre la planta.'},
-  muniz:{name:'Lucía Muniz', role:'Vocera', age:38, tone:'Directa / cálida', stance:'Base', mood:62, entity:'sindicato',
-    note:'Habla por la base. No perdona las concesiones pequeñas.',
-    wants:'Un salario que se note y una voz clara en la mesa.', fears:'Que se negocie por debajo de la expectativa de los trabajadores.'},
-  pierretti:{name:'Ramiro Pierretti', role:'Organizador', age:29, tone:'Impulsivo / joven', stance:'Base', mood:58, entity:'sindicato',
-    note:'Quiere huelga. Desconfía de la mesa y de los compromisos lentos.',
-    wants:'Movilización y una negociación con presión real.', fears:'Que la conducción traicione la base.'},
-  solano:{name:'Ana Solano', role:'Abogada', age:44, tone:'Técnica / reservada', stance:'Dirección', mood:52, entity:'sindicato',
-    note:'Prepara amparos y parece siempre dos pasos adelante.',
-    wants:'Una vía legal que proteja los puestos y el tiempo.', fears:'Un fallo judicial que dé cobertura al cierre.'},
-  dimas:{name:'Nahuel Dimas', role:'Delegado', age:31, tone:'Popular / impulsivo', stance:'Base', mood:66, entity:'sindicato',
-    note:'Es el puente con los trabajadores de la planta.',
-    wants:'Que la base siga unida y escuchada.', fears:'Que la descoordinación rompa la movilización.'},
-  arce:{name:'Daniel Arce', role:'Gerente general', age:51, tone:'Calculador / frío', stance:'Patronal', mood:46, entity:'patronal',
-    note:'Quiere un acuerdo barato y evita el cierre a toda costa.',
-    wants:'Un ajuste de costos sin paralización.', fears:'Una huelga general o una crisis de crédito.'},
-  quiroga:{name:'Paula Quiroga', role:'Recursos humanos', age:40, tone:'Pragmática / fría', stance:'Patronal', mood:50, entity:'patronal',
-    note:'Mide costos, rotación y riesgo legal.',
-    wants:'Claras reglas y una fuerza de trabajo estable.', fears:'Un litigio largo y una sobrecarga de reclamos.'},
-  bordon:{name:'Luis Bordon', role:'Jefe de planta', age:58, tone:'Conservador / autoritario', stance:'Patronal', mood:40, entity:'patronal',
-    note:'Prefiere orden a negociación. Teme a la base.',
-    wants:'Orden interno y producción sin interrupciones.', fears:'Una movilización que contamine la planta.'},
-  fischer:{name:'Eva Fischer', role:'Calidad', age:36, tone:'Meticulosa / firme', stance:'Patronal', mood:56, entity:'patronal',
-    note:'Si hay un accidente, va a ser un problema legal.',
-    wants:'Estándares claros y responsabilidades definidas.', fears:'Una investigación que abra otras fallas.'},
-  iribe:{name:'Ignacio Iriberri', role:'Ministro', age:57, tone:'Pragmático / cansado', stance:'Estado', mood:50, entity:'estado',
-    note:'Busca una salida institucional sin costo político.',
-    wants:'Un acuerdo que no le cuesta su gestión.', fears:'Una crisis que lo cruce con la opinión pública.'},
-  benitez:{name:'Carla Benítez', role:'Subsecretaria', age:41, tone:'Técnica / reservada', stance:'Estado', mood:46, entity:'estado',
-    note:'Sabe las reglas y los tiempos del Estado.',
-    wants:'Un procedimiento ordenado y sin emergencias.', fears:'Una reforma forzada por la urgencia.'},
-  romero:{name:'Mateo Romero', role:'Inspector', age:33, tone:'Estricto / idealista', stance:'Estado', mood:62, entity:'estado',
-    note:'No tolera la informal laboral.',
-    wants:'Cumplimiento de la seguridad y los derechos.', fears:'Que la potestad estatal se use para reprimir.'},
-  sosa:{name:'Martina Sosa', role:'Periodista', age:34, tone:'Curiosa / directa', stance:'Prensa', mood:60, entity:'prensa',
-    note:'Quiere la entrevista que mueve la opinión.',
-    wants:'Una historia con fuentes y consecuencias.', fears:'Un conflicto vacío que no le deje datos.'},
-  ardila:{name:'Julián Ardila', role:'Editor', age:47, tone:'Pragmático / escéptico', stance:'Prensa', mood:46, entity:'prensa',
-    note:'Pone la noticia contra el costo y el interés.',
-    wants:'Titulares que funcionen y papeles que cuadren.', fears:'Una prensa que se volverse cómplice.'},
-  nunez:{name:'Tomás Núñez', role:'Fotógrafo', age:28, tone:'Observador / tímido', stance:'Prensa', mood:50, entity:'prensa',
-    note:'Está donde pasa lo que pasa.',
-    wants:'Imágenes honestas y un momento que contenga la historia.', fears:'Ser expulsado o quedar sin acceso.'},
-  ferreyra:{name:'Dora Ferreyra', role:'Vecina', age:67, tone:'Firme / materna', stance:'Comunidad', mood:72, entity:'comunidad',
-    note:'Sabe quiénes trabajan y quiénes no.',
-    wants:'Que la comunidad no pague la deuda de los conflictos.', fears:'El abandono y el desempleo.'},
-  ocampo:{name:'Javier Ocampo', role:'Vecino', age:45, tone:'Obrero / desconfiado', stance:'Comunidad', mood:56, entity:'comunidad',
-    note:'Quiere empleo y no discursos.',
-    wants:'Un trabajo digno y un barrio con futuro.', fears:'Que la luche se lleve a otros.'},
-  sofia:{name:'Sofía Luces', role:'Estudiante', age:22, tone:'Idealista / inquieta', stance:'Comunidad', mood:68, entity:'comunidad',
-    note:'Cree que la lucha puede cambiar las cosas.',
-    wants:'Un mundo más justo y una voz propia.', fears:'La indiferencia.'},
-  balcarce:{name:'Ricardo Balcarce', role:'Dirigente central', age:60, tone:'Conservador / paciente', stance:'Rival', mood:46, entity:'rival',
-    note:'Quiere una central fuerte y una conducción útil.',
-    wants:'Representación fuerte y una alianza estratégica.', fears:'Que la conducción se fragmente.'},
-  paredes:{name:'Elena Paredes', role:'Dirigente rival', age:47, tone:'Disruptiva / carismática', stance:'Rival', mood:62, entity:'rival',
-    note:'No confía en la mesa y prefiere la movilización.',
-    wants:'Que la central tome la iniciativa.', fears:'Una capitulación con la patronal.'}
-};
-
-var CHRONICLE = [
-  {date:'2026-03-01', tag:'Inicio', title:'La planta abre el año', entity:'sindicato',
-   text:'La planta retoma producción con el calendario cargado. La Conducción reúne a la dirección para definir el año. La patronal calcula costos y evita el ruido.', effects:{'sindicato':2,'patronal':-1}},
-  {date:'2026-03-24', tag:'Negociación', title:'La paritaria abre', entity:'sindicato',
-   text:'La primera mesa se instala con los cargos pendientes. Lucía Muniz pide salario y puestos. Daniel Arce responde con un ajuste modesto. La mesa no cierra, pero mantiene el canal.', effects:{'sindicato':4,'patronal':-3,'muniz':3,'arce':-4}},
-  {date:'2026-04-21', tag:'Comunidad', title:'La cacerolada del barrio', entity:'comunidad',
-   text:'Vecinas y vecinos suman la cacerolada frente a la planta. Dora Ferreyra organiza la convocatoria. La patronal prefiere un conflicto aislado, pero el barrio ya no está solo.', effects:{'comunidad':6,'sindicato':3,'ferreyra':5,'ocampo':2}},
-  {date:'2026-05-12', tag:'Huelga', title:'24 horas de paro', entity:'sindicato',
-   text:'La base convoca una huelga de un día. La planta reduce ritmo y la patrona activa la contingencia. Al final hay una reunión de emergencia y la paro deja de ser una advertencia.', effects:{'sindicato':5,'patronal':-5,'pierretti':4,'bordon':-5}},
-  {date:'2026-07-08', tag:'Interno', title:'La interna cambia la voz', entity:'sindicato',
-   text:'La interna define la lista que hablará con la patronal. Nahuel Dimas gana apoyo entre los delegados. Caro Beltrán admite que la dirección necesita escuchar más.', effects:{'sindicato':2,'dimas':3,'caro':-2,'balcarce':-2}},
-  {date:'2026-09-09', tag:'Represión', title:'Una detención', entity:'estado',
-   text:'Una autoridad detenta a un dirigente durante una movilización. El Estado dice que actuó según el procedimiento. La Conducción exige su libre paso y la comunidad sostiene el pedido.', effects:{'sindicato':-6,'estado':-3,'romero':-3,'caro':-5}},
-  {date:'2027-02-17', tag:'Negociación', title:'El acuerdo de primavera', entity:'sindicato',
-   text:'Tras varias mesas, la paritaria cierra un acuerdo parcial. Hay suba salarial y estabilidad para un semestre. Daniel Arce lo presenta como una salida ordenada; Lucía Muniz, como una victoria con límites.', effects:{'sindicato':6,'patronal':2,'arce':4,'muniz':4}},
-  {date:'2027-04-03', tag:'Prensa', title:'La nota que dividió', entity:'prensa',
-   text:'La Voz publica una nota que pone en tensión a la dirección y la base. Martina Sosa sostiene que la información es correcta; Julián Ardila advierte que el titular excede el contexto. La comunidad comenta.', effects:{'prensa':-3,'comunidad':2,'sosa':3,'ardila':-2}},
-  {date:'2027-06-11', tag:'Salud', title:'El accidente de la línea 4', entity:'patronal',
-   text:'Un accidente en la línea 4 obliga a suspender la tarea. Eva Fischer exige una investigación inmediata. Mateo Romero visita la planta y la patrona promete un informe. La Confianza se hace más frágil.', effects:{'patronal':-6,'estado':-4,'fischer':-5,'romero':3}},
-  {date:'2027-08-25', tag:'Estado', title:'La visita del ministro', entity:'estado',
-   text:'Ignacio Iriberri visita la planta y propone una mesa con la Conducción. La visita busca dar imagen de gestión; la base duda si será otra negociación más. La patrona aprovecha para pedir claridad.', effects:{'estado':4,'sindicato':-2,'iribe':3}},
-  {date:'2027-10-14', tag:'Rival', title:'La central propone una alianza', entity:'rival',
-   text:'La Central Metalúrgica contacta a la Conducción para una alianza en la paritaria. Ricardo Balcarce habla de estrategia; Elena Paredes desconfía. La propuesta abre una discusión interna.', effects:{'rival':3,'sindicato':-2,'balcarce':3,'paredes':-2}},
-  {date:'2027-12-05', tag:'Patronal', title:'El turno nocturno en crisis', entity:'patronal',
-   text:'El turno nocturno se complica por falta de personal y un conflicto de escala. Luis Bordon ordena reforzar la planta; la base denuncia la presión. La empresa recalcula su exposición.', effects:{'patronal':-4,'sindicato':3,'bordon':-4,'dimas':2}},
-  {date:'2028-01-21', tag:'Negociación', title:'La nueva paritaria', entity:'sindicato',
-   text:'La nueva paritaria arranca con un clima distinto. Ana Solano prepara una estrategia legal; la base exige más. La patrona llega con una oferta que mide el costo de otro paro.', effects:{'sindicato':4,'patronal':-4,'solano':3,'arce':-3}},
-  {date:'2028-03-30', tag:'Comunidad', title:'La comunidad se moviliza', entity:'comunidad',
-   text:'El barrio se moviliza frente a la planta. Dora Ferreyra y Sofía Luces suman voces distintas. Javier Ocampo advierte que la lucha no puede cargar con el costo del barrio.', effects:{'comunidad':5,'ferreyra':4,'sofia':4}},
-  {date:'2028-05-26', tag:'Prensa', title:'El titular del domingo', entity:'prensa',
-   text:'La Voz publica un titular que convierte el conflicto en un debate de fondo. Martina Sosa sostiene la edición; Julián Ardila cuestiona el balance. La comunidad lee la nota y la discute.', effects:{'prensa':-3,'sosa':2,'ardila':-2}},
-  {date:'2028-07-19', tag:'Interno', title:'La lista interna', entity:'sindicato',
-   text:'La interna reactiva la discusión sobre la estrategia. Ramiro Pierretti impulsa una lista más directa; Caro Beltrán defiende la continuidad. La votación no cierra la brecha.', effects:{'sindicato':2,'pierretti':3,'caro':-2}},
-  {date:'2028-09-27', tag:'Huelga', title:'La huelga de la cadena', entity:'sindicato',
-   text:'La huelga se extiende a una cadena de proveedores. La patrona activa la salida legal y la comunidad divide su apoyo. La Conducción sostiene la movilización, pero el costo crece.', effects:{'sindicato':6,'patronal':-6,'ocampo':3,'bordon':-5}},
-  {date:'2028-11-12', tag:'Estado', title:'La reforma laboral', entity:'estado',
-   text:'El Estado plantea una reforma laboral que busca orden y flexibilidad. Ignacio Iriberri quiere un diálogo; Carla Benítez advierte los tiempos. La Conducción teme una regla nueva que debilite la negociación.', effects:{'estado':3,'sindicato':-3,'benitez':2,'iribe':-2}},
-  {date:'2029-02-08', tag:'Negociación', title:'El acuerdo de lluvia', entity:'sindicato',
-   text:'La paritaria cierra con un acuerdo inesperado por la lluvia y la presión del barrio. Daniel Arce acepta una suba menor; Lucía Muniz lo presenta como un acuerdo real. La planta vuelve a producir.', effects:{'sindicato':5,'patronal':1,'arce':3,'muniz':3}},
-  {date:'2029-04-19', tag:'Salud', title:'La seguridad después del accidente', entity:'patronal',
-   text:'Tras el accidente, la empresa reforma parte de la seguridad de la línea 4. Eva Fischer considera insuficiente la parte técnica; Mateo Romero recibe un informe mixto. La comunidad vigila.', effects:{'patronal':2,'estado':2,'fischer':3,'romero':2}},
-  {date:'2029-06-07', tag:'Rival', title:'La ruptura con la central', entity:'rival',
-   text:'La central rompe las conversaciones con la Conducción. Elena Paredes avanza por su cuenta; Ricardo Balcarce prefiere contener. La ruptura deja a la organización más sola y más decidida.', effects:{'rival':-5,'sindicato':4,'paredes':-4,'balcarce':-3}},
-  {date:'2029-08-16', tag:'Prensa', title:'La encuesta y el titular', entity:'prensa',
-   text:'Una encuesta pública pone el conflicto en la agenda. La Voz combina datos y declaraciones. Martina Sosa quiere profundizar; Julián Ardila teme que el titular cancele el contexto.', effects:{'prensa':-2,'comunidad':2,'sosa':3}},
-  {date:'2029-10-03', tag:'Patronal', title:'La advertencia de cierre', entity:'patronal',
-   text:'La patrona advierte un posible cierre de turno. Daniel Arce sube el tono; Luis Bordon pide orden. La Conducción convierte la advertencia en una campaña de puestos.', effects:{'patronal':-7,'sindicato':5,'arce':-5,'bordon':-4}},
-  {date:'2029-12-13', tag:'Patronal', title:'El cierre de temporada', entity:'patronal',
-   text:'La temporada cierra con recortes y una negociación de emergencia. La patrona busca proteger la planta; la base teme el despido. El acuerdo es parcial y queda pendiente.', effects:{'patronal':-3,'sindicato':2,'dimas':2}},
-  {date:'2030-01-24', tag:'Negociación', title:'La paritaria del año', entity:'sindicato',
-   text:'La paritaria arranca con una agenda cargada. Paula Quiroga mide costos; Ana Solano prepara la vía legal. La mesa avanza despacio, pero no se corta.', effects:{'sindicato':3,'patronal':-3,'quiroga':-2}},
-  {date:'2030-03-15', tag:'Comunidad', title:'La comunidad dividida', entity:'comunidad',
-   text:'La comunidad se divide entre quienes quieren empleo y quienes quieren acción. Dora Ferreyra intenta articular; Javier Ocampo desconfía. La división pesa en la paritaria.', effects:{'comunidad':-3,'ocampo':-3,'ferreyra':2}},
-  {date:'2030-05-09', tag:'Huelga', title:'La huelga de la cocina', entity:'sindicato',
-   text:'La huelga se concentra en la cocina y los servicios. La patrona responde con reemplazos. La base sostiene el paro, pero el costo operativo crece. La Conducción busca una salida rápida.', effects:{'sindicato':5,'patronal':-4,'dimas':3}},
-  {date:'2030-07-02', tag:'Estado', title:'El amparo de la abogada', entity:'estado',
-   text:'Ana Solano presenta un amparo sobre condiciones de trabajo. El Estado debe decidir si interviene. Carla Benítez evalúa el precedente; Mateo Romero apoya la tutela.', effects:{'estado':2,'solano':4,'benitez':-2}},
-  {date:'2030-09-12', tag:'Rival', title:'La central y la base', entity:'rival',
-   text:'La central propone un nuevo frente con la base. Elena Paredes convoca reuniones; Ricardo Balcarce prefiere calcular. La Conducción quiere controlar su propio relato.', effects:{'rival':-2,'sindicato':2,'paredes':3}},
-  {date:'2030-11-20', tag:'Prensa', title:'La prensa también sueña', entity:'prensa',
-   text:'La Voz publica un perfil sobre la Conducción. Martina Sosa busca la voz humana; Julián Ardila quiere el contexto. La nota divide a la dirección y a la base.', effects:{'prensa':2,'sosa':2,'ardila':1}},
-  {date:'2031-01-16', tag:'Negociación', title:'El acuerdo de enero', entity:'sindicato',
-   text:'El acuerdo de enero evita una parálisis. Hay un ajuste y una revisión a mitad de año. Daniel Arce lo presenta como estabilidad; Lucía Muniz, como una base reunificada.', effects:{'sindicato':4,'patronal':2,'arce':2}},
-  {date:'2031-03-05', tag:'Comunidad', title:'La marcha del barrio', entity:'comunidad',
-   text:'El barrio hace una marcha por la planta y el empleo. Dora Ferreyra abre la marcha; Sofía Luces cuenta la experiencia. Javier Ocampo observa con cautela.', effects:{'comunidad':4,'ferreyra':3,'sofia':3}},
-  {date:'2031-05-22', tag:'Represión', title:'La detención en la movilización', entity:'estado',
-   text:'Una detención en una movilización enfría la negociación. La Conducción exige libre paso; el Estado dice que actuó según el procedimiento. Mateo Romero se distancia de la maniobra.', effects:{'sindicato':-7,'estado':-5,'romero':-4,'caro':-6}},
-  {date:'2031-07-31', tag:'Patronal', title:'La planta sin turno', entity:'patronal',
-   text:'La planta queda sin turno por una disputa de horarios. Luis Bordon pide fuerza; la base exige negociación. La patrona busca evitar el cilde sin perder el control.', effects:{'patronal':-5,'sindicato':4,'bordon':-5}},
-  {date:'2031-10-09', tag:'Rival', title:'La central busca alianza', entity:'rival',
-   text:'La central vuelve a proponer una alianza. Ricardo Balcarce habla de tiempos; Elena Paredes quiere acción. La Conducción observa con escepticismo.', effects:{'rival':2,'sindicato':-1,'balcarce':2}},
-  {date:'2031-12-18', tag:'Crónica', title:'El año que terminó', entity:'sindicato',
-   text:'El año cierra con un balance de logros y fatigas. La Conducción suma experiencia, la patrona ajusta expectativas y la comunidad observa. La historia continúa.', effects:{'sindicato':2,'comunidad':2,'ferreyra':2}},
-  {date:'2032-02-12', tag:'Negociación', title:'La paritaria de la marea', entity:'sindicato',
-   text:'La paritaria se desarrolla bajo la presión de una marea social. La patrona mide el costo político; la base exige un salario visible. La mesa avanza con cautela.', effects:{'sindicato':3,'patronal':-2}},
-  {date:'2032-04-15', tag:'Comunidad', title:'La comunidad y la escuela', entity:'comunidad',
-   text:'La comunidad suma la escuela a sus demandas. Sofía Luces encuentra voces nuevas; Dora Ferreyra articula. Javier Ocampo advierte que no todo puede resolverse con marchas.', effects:{'comunidad':3,'sofia':2}},
-  {date:'2032-06-24', tag:'Salud', title:'El accidente nuevo', entity:'patronal',
-   text:'Un nuevo accidente en la planta activa la alerta. Eva Fischer exige una investigación; Mateo Romero visita la zona. La patrona promete medidas, pero la base duda.', effects:{'patronal':-4,'estado':-3,'fischer':-3,'romero':-2}},
-  {date:'2032-08-19', tag:'Prensa', title:'La prensa de la mañana', entity:'prensa',
-   text:'La Voz publica una edición matinal sobre el conflicto. Martina Sosa busca la voz de la base; Julián Ardila cuida el titular. La comunidad consume la nota y la discute.', effects:{'prensa':2,'sosa':2}},
-  {date:'2032-10-28', tag:'Rival', title:'La interna de la central', entity:'rival',
-   text:'La central vive una interna. Elena Paredes avanza; Ricardo Balcarce prefiere la continuidad. La Conducción observa la fragmentación rival.', effects:{'rival':-2,'balcarce':-2,'paredes':2}},
-  {date:'2032-12-15', tag:'Crónica', title:'La crónica del fin de ciclo', entity:'sindicato',
-   text:'El cierre de ciclo resume una historia de luchas, acuerdos y pérdidas. La Conducción sigue; la patrona ajusta; la comunidad recuerda. La historia no termina.', effects:{'sindicato':1,'comunidad':1,'ferreyra':1}}
+var CHAR_DATA = [
+  ['m1', 'Caro Beltrán', 'Secretario general', 54, 'Firme / cansado', 'Dirección', 'sind_metal', { lead: 72, agg: 45, prag: 55, loy: 82 }, 'Evitar el cierre y mantener la organización.'],
+  ['m2', 'Lucía Muniz', 'Vocera', 38, 'Directa / cálida', 'Base', 'sind_metal', { lead: 55, agg: 65, prag: 35, loy: 88 }, 'Que el salario se note.'],
+  ['d1', 'Elena Zaidel', 'Secretaria general', 51, 'Tajente / firme', 'Dirección', 'sind_doc', { lead: 68, agg: 40, prag: 60, loy: 78 }, 'Salario docente y condiciones de trabajo.'],
+  ['d2', 'Pablo Ruiz', 'Vocera', 35, 'Directo / joven', 'Base', 'sind_doc', { lead: 50, agg: 70, prag: 30, loy: 85 }, 'Que la escuela no se vacíe.'],
+  ['c1', 'Hugo Sarmiento', 'Secretario general', 49, 'Práctico / tenso', 'Dirección', 'sind_cam', { lead: 66, agg: 55, prag: 70, loy: 75 }, 'Tarifas y rutas.'],
+  ['c2', 'Rina Flores', 'Vocera', 33, 'Enérgica / conflictiva', 'Base', 'sind_cam', { lead: 48, agg: 80, prag: 25, loy: 90 }, 'Parar la ruta si no hay acuerdo.'],
+  ['p1', 'Daniel Arce', 'Gerente general', 51, 'Franco / calculador', 'Patronal', 'metal_plant', { lead: 75, agg: 50, prag: 80, loy: 60 }, 'Costos y producción.'],
+  ['p2', 'Paula Quiroga', 'Recursos humanos', 40, 'Amable / precisa', 'Patronal', 'metal_plant', { lead: 58, agg: 25, prag: 75, loy: 70 }, 'Evitar conflictos y despedidas.'],
+  ['t1', 'Sofia Mantovani', 'Gerente general', 47, 'Prudente / firme', 'Patronal', 'concesion', { lead: 72, agg: 40, prag: 82, loy: 65 }, 'Rutas y costos de operación.'],
+  ['t2', 'Rosa Diaz', 'Jefe de turno', 55, 'Traviesa / realista', 'Patronal', 'concesion', { lead: 60, agg: 60, prag: 70, loy: 75 }, 'Que la ruta se mantenga en marcha.'],
+  ['l1', 'Ignacio Iriberri', 'Presidente', 57, 'Ocaso / escrupuloso', 'Partido', 'party_left', { lead: 80, agg: 35, prag: 55, loy: 90 }, 'Una base unida y una política clara.'],
+  ['l2', 'Carla Benitez', 'Diputada', 41, 'Directa / energética', 'Partido', 'party_left', { lead: 62, agg: 70, prag: 45, loy: 85 }, 'Que la izquierda avance en la Cámara.'],
+  ['ce1', 'Maria Ventura', 'Presidente', 55, 'Culta / pragmática', 'Partido', 'party_center', { lead: 78, agg: 25, prag: 90, loy: 80 }, 'Estabilidad y reformas moderadas.'],
+  ['ce2', 'Diego Morales', 'Senador', 48, 'Técnico / reservado', 'Partido', 'party_center', { lead: 60, agg: 30, prag: 85, loy: 75 }, 'Que el centro gane mayoría.'],
+  ['r1', 'Gustavo Paredes', 'Presidente', 59, 'Duro / nacionalista', 'Partido', 'party_right', { lead: 76, agg: 70, prag: 60, loy: 85 }, 'Orden y una política fuerte.'],
+  ['r2', 'Ana Ruiz', 'Diputada', 39, 'Directa / populista', 'Partido', 'party_right', { lead: 58, agg: 80, prag: 40, loy: 90 }, 'Que el pueblo se sienta representado.'],
+  ['cd1', 'Valeria Riva', 'Diputada', 44, 'Especialista / firme', 'Cámara', 'camara_diputados', { lead: 62, agg: 50, prag: 65, loy: 70 }, 'Ley laboral y salarios.'],
+  ['cd2', 'Javier Ocampo', 'Diputado', 52, 'Negociador / pesado', 'Cámara', 'camara_diputados', { lead: 68, agg: 35, prag: 85, loy: 65 }, 'Que se aprueben las leyes sin bloqueos.'],
+  ['cs1', 'Ricardo Balcarce', 'Senador', 63, 'Veterano / escrupuloso', 'Cámara', 'camara_senados', { lead: 80, agg: 25, prag: 80, loy: 85 }, 'Estabilidad y jerarquía.'],
+  ['cs2', 'Elena Paredes', 'Senadora', 47, 'Directa / reformista', 'Cámara', 'camara_senados', { lead: 60, agg: 65, prag: 55, loy: 80 }, 'Reformas laborales.'],
+  ['ct1', 'Anibal Cordoba', 'Secretario general', 60, 'Ponderado / paciente', 'Central', 'central', { lead: 82, agg: 30, prag: 80, loy: 90 }, 'Coordinar a los sindicatos y no perder el centro.'],
+  ['ct2', 'Pilar Mendez', 'Vocera', 45, 'Enérgica / sectorial', 'Central', 'central', { lead: 58, agg: 65, prag: 50, loy: 85 }, 'Que la central no se use como bandera.'],
+  ['pv1', 'Julian Ardila', 'Editor', 47, 'Cínico / preciso', 'Medio', 'prensa', { lead: 70, agg: 45, prag: 85, loy: 60 }, 'Titulares y credibilidad.'],
+  ['pv2', 'Martina Sosa', 'Periodista', 34, 'Curiosa / confrontadora', 'Medio', 'prensa', { lead: 55, agg: 75, prag: 45, loy: 70 }, 'La verdad, aunque cueste.'],
+  ['rl1', 'Ana Lucia Perez', 'Directora', 44, 'Culta / pragmática', 'Medio', 'radio', { lead: 72, agg: 30, prag: 85, loy: 70 }, 'Audiencia y marca.'],
+  ['rl2', 'Bruno Kravitz', 'Conductor', 39, 'Carismático / provocador', 'Medio', 'radio', { lead: 65, agg: 80, prag: 40, loy: 75 }, 'Hacer medio escuchar.'],
+  ['cl1', 'Antonio Ferrari', 'Juez', 63, 'Formal / paciente', 'Tribunal', 'tribunal_laboral', { lead: 78, agg: 20, prag: 85, loy: 80 }, 'Lectura prudente de la ley.'],
+  ['cl2', 'Valeria Mendez', 'Fiscala', 39, 'Directa / técnica', 'Tribunal', 'tribunal_laboral', { lead: 60, agg: 60, prag: 70, loy: 75 }, 'Que el caso avance y se resuelva.'],
+  ['cm1', 'Rosa Ingalls', 'Ministra', 61, 'Culta / escrupulosa', 'Tribunal', 'tribunal_supremo', { lead: 82, agg: 20, prag: 90, loy: 90 }, 'Constitución y precedente.'],
+  ['cm2', 'Pablo Soria', 'Ministro', 58, 'Duro / pragmático', 'Tribunal', 'tribunal_supremo', { lead: 72, agg: 55, prag: 80, loy: 70 }, 'Decisión firme y temprana.'],
+  ['b1', 'Dora Ferreyra', 'Dirigencia vecinal', 67, 'Patoja / firme', 'Comunidad', 'barrio', { lead: 80, agg: 60, prag: 60, loy: 95 }, 'El barrio se sostenga.'],
+  ['b2', 'Sofia Luces', 'Estudiante', 22, 'Idealista / enérgica', 'Comunidad', 'barrio', { lead: 50, agg: 75, prag: 35, loy: 90 }, 'Que se escuche lo que pasa.'],
+  ['g1', 'Gustavo Arce', 'Ministro de Trabajo', 57, 'Burocrático / firme', 'Estado', 'gobierno', { lead: 76, agg: 40, prag: 85, loy: 75 }, 'Orden y negociación social.'],
+  ['g2', 'Paula Rincon', 'Subsecretaria', 41, 'Técnica / conciliadora', 'Estado', 'gobierno', { lead: 62, agg: 25, prag: 90, loy: 80 }, 'Que no se levante un conflicto.']
 ];
 
-var BY_DATE = {};
-CHRONICLE.forEach(function(e){ (BY_DATE[e.date] = BY_DATE[e.date] || []).push(e); });
+var G = null;
 
-var G = {
-  date: new Date(2026, 2, 1),
-  tab: 'hoy',
-  entityId: null,
-  characterId: null,
-  entryId: null,
-  chronicle: [],
-  lastAdvance: null
-};
-
-function clone(o){ return JSON.parse(JSON.stringify(o)); }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function pad(n){ return n < 10 ? '0' + n : '' + n; }
-function dateKey(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-function addDays(d,n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
-function addMonths(d,n){ var x = new Date(d.getTime()); x.setMonth(x.getMonth() + n); return x; }
-var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-function fmtDate(d){ return d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear(); }
-function fmtShort(d){ return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
-function moodLabel(m){
-  if(m >= 72) return 'Firme';
-  if(m >= 55) return 'Estable';
-  if(m >= 38) return 'Tensa';
-  return 'Crítica';
-}
-function moodColor(m){
-  if(m >= 72) return '#2f6b57';
-  if(m >= 55) return '#2b5d7a';
-  if(m >= 38) return '#c9451d';
-  return '#a9382b';
-}
-function entityById(id){ for(var i=0;i<ENTITIES.length;i++) if(ENTITIES[i].id === id) return ENTITIES[i]; return null; }
-function charById(id){ return CHARACTERS[id] || null; }
-
-function init(){
-  G.chronicle = CHRONICLE.filter(function(e){ return e.date <= dateKey(G.date); }).map(clone);
-  G.date = new Date(2026, 2, 1);
-  G.tab = 'hoy';
-  G.entityId = null;
-  G.characterId = null;
-  G.entryId = null;
-  G.lastAdvance = null;
-  render();
-}
-
-function advanceDays(n){
-  var start = new Date(G.date.getTime());
-  var end = addDays(start, n);
-  var added = 0;
-  var guard = 0;
-  while(G.date < end && guard < 5000){
-    G.date = addDays(G.date, 1);
-    guard++;
-    var list = BY_DATE[dateKey(G.date)] || [];
-    list.forEach(function(e){
-      G.chronicle.push(clone(e));
-      applyEffects(e);
-      added++;
+function buildCharacters() {
+  var out = [];
+  CHAR_DATA.forEach(function (d) {
+    out.push({
+      id: d[0], name: d[1], role: d[2], age: d[3], tone: d[4], stance: d[5],
+      entity: d[6], traits: d[7], agenda: d[8],
+      mood: 50 + Math.floor(Math.random() * 20), energy: 70 + Math.floor(Math.random() * 20),
+      lastActions: []
     });
-  }
-  G.lastAdvance = {from: fmtDate(start), to: fmtDate(G.date), added: added};
+  });
+  return out;
+}
+
+function makeWorld() {
+  return {
+    inflation: 24, unemployment: 8, tension: 35, pressTone: 50, publicSupport: 50, trust: 50,
+    laws: [], cases: []
+  };
+}
+
+function init() {
+  G = {
+    date: new Date(2026, 2, 1),
+    day: 0,
+    shift: 'mañana',
+    chronicle: [],
+    entities: ENTITIES.map(function (e) { return Object.assign({}, e, { lastActions: [] }); }),
+    characters: buildCharacters(),
+    world: makeWorld(),
+    tab: 'hoy',
+    entity: null,
+    character: null
+  };
+  tickDay();
   render();
 }
 
-function advanceMonths(n){
-  var start = new Date(G.date.getTime());
-  var end = addMonths(start, n);
-  var added = 0;
-  var guard = 0;
-  while(G.date < end && guard < 5000){
-    G.date = addDays(G.date, 1);
-    guard++;
-    var list = BY_DATE[dateKey(G.date)] || [];
-    list.forEach(function(e){
-      G.chronicle.push(clone(e));
-      applyEffects(e);
-      added++;
-    });
-  }
-  G.lastAdvance = {from: fmtDate(start), to: fmtDate(G.date), added: added};
-  render();
+function entityById(id) {
+  if (!G) return null;
+  for (var i = 0; i < G.entities.length; i++) if (G.entities[i].id === id) return G.entities[i];
+  return null;
 }
 
-function applyEffects(e){
-  var effects = e.effects || {};
-  Object.keys(effects).forEach(function(k){
-    var delta = effects[k] || 0;
-    if(CHARACTERS[k]) CHARACTERS[k].mood = clamp(CHARACTERS[k].mood + delta, 0, 100);
-    else {
-      var ent = entityById(k);
-      if(ent) ent.mood = clamp(ent.mood + delta, 0, 100);
+function characterById(id) {
+  if (!G) return null;
+  for (var i = 0; i < G.characters.length; i++) if (G.characters[i].id === id) return G.characters[i];
+  return null;
+}
+
+function characterEntity(c) {
+  return entityById(c.entity);
+}
+
+function miniBar(v) {
+  return '<div class="mini-bar"><i style="width:' + clamp(Math.round(v), 0, 100) + '%"></i></div>';
+}
+
+function traitRow(label, v) {
+  return '<div class="trait-row"><span>' + label + '</span><b>' + Math.round(v) + '</b></div><div class="trait-bar"><i style="width:' + clamp(Math.round(v), 0, 100) + '%"></i></div>';
+}
+
+function statLine(label, v) {
+  return '<div class="statline"><span>' + label + '</span>' + miniBar(v) + '<b>' + Math.round(v) + '</b></div>';
+}
+
+function targetFor(action, ent) {
+  var t = {
+    rest: 'el turno', negotiate: 'con la contraparte', organize: 'con la base',
+    mobilize: 'con la base', mediate: 'entre las partes', communicate: 'con el público',
+    investigate: 'el caso', report: 'la agenda', editorial: 'la agenda',
+    interview: 'la actualidad', legislate: 'en la política', debate: 'en la Cámara',
+    vote: 'en la Cámara', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
+    regulate: 'la operación', produce: 'la producción', cut: 'la operación',
+    campaign: 'la opinión', support: 'la causa', attend: 'la convocatoria',
+    inspect: 'la operación', respond: 'la situación', coordinate: 'los sectores',
+    lobby: 'la política'
+  };
+  if (action === 'negotiate' && ent) {
+    if (ent.kind === 'Empresa') return 'a la organización de trabajadores';
+    if (ent.kind === 'Estado') return 'con el gobierno';
+    if (ent.kind === 'Central') return 'con los sindicatos';
+  }
+  if (action === 'mobilize' && ent && ent.kind === 'Empresa') return 'contra la empresa';
+  if (action === 'mobilize' && ent && ent.kind === 'Comunidad') return 'contra la empresa';
+  return t[action] || 'la situación';
+}
+
+function effectFor(kind, action) {
+  var table = {
+    'Sindicato': {
+      negotiate: { tension: -1, publicSupport: 1 },
+      organize: { tension: 1, publicSupport: 1 },
+      mobilize: { tension: 3, publicSupport: 2 },
+      mediate: { tension: -2 },
+      communicate: { publicSupport: 1, pressTone: 1 }
+    },
+    'Empresa': {
+      negotiate: { tension: -1 },
+      produce: { unemployment: -1, inflation: 0.5 },
+      cut: { tension: 2, unemployment: 1 },
+      lobby: { publicSupport: -1 }
+    },
+    'Partido': {
+      campaign: { publicSupport: 1 },
+      legislate: { trust: 1 },
+      negotiate: { tension: -1 }
+    },
+    'Cámara': {
+      debate: { trust: 1 },
+      vote: { trust: 1 },
+      legislate: { trust: 1 }
+    },
+    'Central': {
+      mediate: { tension: -2 },
+      coordinate: { tension: -1 },
+      mobilize: { tension: 1 }
+    },
+    'Medio': {
+      report: { pressTone: 3, publicSupport: 1 },
+      editorial: { pressTone: 2, publicSupport: 2 },
+      interview: { pressTone: 1 }
+    },
+    'Tribunal': {
+      adjudicate: { trust: 2 },
+      dismiss: { trust: -1 },
+      rule: { trust: 2 }
+    },
+    'Comunidad': {
+      mobilize: { tension: 2, publicSupport: 2 },
+      support: { publicSupport: 1 },
+      attend: {}
+    },
+    'Estado': {
+      regulate: { inflation: -0.5, unemployment: -0.5 },
+      negotiate: { tension: -1 },
+      legislate: { trust: 1 }
     }
-  });
+  };
+  return (table[kind] && table[kind][action]) || {};
 }
 
-function setTab(tab){
-  G.tab = tab;
-  G.entityId = null;
-  G.characterId = null;
-  G.entryId = null;
-  render();
+function applyWorldEffects(eff) {
+  var w = G.world;
+  if (eff.tension) w.tension = clamp(w.tension + eff.tension, 0, 100);
+  if (eff.publicSupport) w.publicSupport = clamp(w.publicSupport + eff.publicSupport, 0, 100);
+  if (eff.pressTone) w.pressTone = clamp(w.pressTone + eff.pressTone, 0, 100);
+  if (eff.inflation) w.inflation = clamp(w.inflation + eff.inflation, 0, 200);
+  if (eff.unemployment) w.unemployment = clamp(w.unemployment + eff.unemployment, 0, 50);
+  if (eff.trust) w.trust = clamp(w.trust + eff.trust, 0, 100);
 }
 
-function openEntity(id){
-  G.tab = 'actores';
-  G.entityId = id;
-  G.characterId = null;
-  G.entryId = null;
-  render();
+function addLaw(ent, c) {
+  G.world.laws.push({ id: 'L' + (G.world.laws.length + 1), title: c.name + ' propone una medida', domain: ent.kind, date: fmtDate(G.date) });
+  if (G.world.laws.length > 20) G.world.laws.shift();
 }
 
-function openCharacter(id){
-  G.tab = 'actores';
-  G.characterId = id;
-  render();
+function addCase(ent, c) {
+  G.world.cases.push({ id: 'C' + (G.world.cases.length + 1), title: c.name + ' abre un caso', court: ent.name, date: fmtDate(G.date) });
+  if (G.world.cases.length > 20) G.world.cases.shift();
 }
 
-function openEntry(id){
-  G.tab = 'cronica';
-  G.entryId = id;
-  G.entityId = null;
-  G.characterId = null;
-  render();
+function applyAction(c, action, ent) {
+  var a = ACTIONS[action];
+  if (!a) return c.name + ' actúa.';
+  c.energy = clamp(c.energy - (action === 'rest' ? 0 : 5) + (action === 'rest' ? 25 : 0), 0, 100);
+  var skill = action === 'negotiate' ? c.traits.prag : action === 'mobilize' ? c.traits.agg : action === 'organize' ? c.traits.lead : c.traits.prag;
+  var chance = clamp(25 + skill * 0.55 + (ent.mood - 50) * 0.25 + (G.world.tension - 50) * 0.08, 0, 92);
+  var ok = rnd() * 100 < chance;
+  c.mood = clamp(c.mood + (ok ? 4 : -3), 0, 100);
+  ent.mood = clamp(ent.mood + (ok ? 1 : -1), 0, 100);
+  ent.power = clamp(ent.power + (ok ? 1 : -0.5), 0, 100);
+  applyWorldEffects(effectFor(ent.kind, action));
+  if (action === 'mobilize' && rnd() < 0.12) G.world.tension = clamp(G.world.tension + 4, 0, 100);
+  if (action === 'produce' && rnd() < 0.10) G.world.unemployment = clamp(G.world.unemployment - 1, 0, 50);
+  if (action === 'cut' && rnd() < 0.15) G.world.unemployment = clamp(G.world.unemployment + 1, 0, 50);
+  if (action === 'legislate' && ent.kind === 'Cámara' && rnd() < 0.12) addLaw(ent, c);
+  if (action === 'adjudicate' && ent.kind === 'Tribunal' && rnd() < 0.18) addCase(ent, c);
+  return c.name + ' ' + a.verb + ' ' + targetFor(action, ent) + '. ' + (ok ? 'El movimiento avanza.' : 'La conversación se enfría.');
 }
 
-function back(){
-  if(G.characterId){
-    G.characterId = null;
-    render();
-  } else if(G.entityId){
-    G.entityId = null;
-    render();
-  } else if(G.entryId){
-    G.entryId = null;
-    render();
-  } else {
-    G.tab = 'hoy';
-    render();
+function chooseAction(c, ent) {
+  var role = (c.role || '').toLowerCase();
+  var r = rnd();
+  if (c.energy < 20) return 'rest';
+  if (ent.kind === 'Sindicato') {
+    if (role.indexOf('secretario') >= 0 || role.indexOf('dirección') >= 0) return r < 0.45 ? 'negotiate' : r < 0.75 ? 'mediate' : 'organize';
+    if (role.indexOf('vocera') >= 0) return r < 0.5 ? 'communicate' : r < 0.8 ? 'mobilize' : 'organize';
+    return r < 0.5 ? 'mobilize' : 'organize';
   }
+  if (ent.kind === 'Empresa') {
+    if (role.indexOf('gerente') >= 0) return r < 0.4 ? 'negotiate' : r < 0.7 ? 'produce' : 'cut';
+    return r < 0.4 ? 'produce' : r < 0.7 ? 'negotiate' : 'cut';
+  }
+  if (ent.kind === 'Partido') {
+    if (role.indexOf('presidente') >= 0) return r < 0.4 ? 'campaign' : r < 0.7 ? 'legislate' : 'negotiate';
+    return r < 0.5 ? 'legislate' : r < 0.8 ? 'campaign' : 'negotiate';
+  }
+  if (ent.kind === 'Cámara') {
+    if (role.indexOf('diputada') >= 0 || role.indexOf('senador') >= 0) return r < 0.45 ? 'debate' : r < 0.75 ? 'vote' : 'legislate';
+    return r < 0.5 ? 'investigate' : r < 0.8 ? 'debate' : 'lobby';
+  }
+  if (ent.kind === 'Central') {
+    if (role.indexOf('secretario') >= 0) return r < 0.4 ? 'mediate' : r < 0.7 ? 'coordinate' : 'mobilize';
+    return r < 0.5 ? 'mediate' : r < 0.8 ? 'negotiate' : 'mobilize';
+  }
+  if (ent.kind === 'Medio') {
+    if (role.indexOf('editor') >= 0) return r < 0.5 ? 'editorial' : r < 0.8 ? 'investigate' : 'report';
+    return r < 0.5 ? 'report' : r < 0.8 ? 'interview' : 'campaign';
+  }
+  if (ent.kind === 'Tribunal') {
+    if (role.indexOf('juez') >= 0 || role.indexOf('ministra') >= 0) return r < 0.5 ? 'adjudicate' : r < 0.8 ? 'rule' : 'dismiss';
+    return r < 0.5 ? 'dismiss' : r < 0.8 ? 'adjudicate' : 'investigate';
+  }
+  if (ent.kind === 'Comunidad') {
+    return r < 0.45 ? 'mobilize' : r < 0.75 ? 'support' : 'attend';
+  }
+  if (ent.kind === 'Estado') {
+    if (role.indexOf('ministro') >= 0 || role.indexOf('subsecretaria') >= 0) return r < 0.4 ? 'regulate' : r < 0.7 ? 'negotiate' : 'legislate';
+    return r < 0.5 ? 'inspect' : r < 0.8 ? 'regulate' : 'respond';
+  }
+  return 'negotiate';
 }
 
-function render(){
-  var top = document.getElementById('top');
-  var view = document.getElementById('view');
-  if(!top || !view) return;
-  top.innerHTML = renderTop();
-  if(G.characterId) view.innerHTML = renderCharacter();
-  else if(G.entityId) view.innerHTML = renderEntity();
-  else if(G.entryId) view.innerHTML = renderEntry();
-  else if(G.tab === 'cronica') view.innerHTML = renderChronicle();
-  else if(G.tab === 'actores') view.innerHTML = renderActors();
-  else view.innerHTML = renderHoy();
-  document.getElementById('nav-hoy').className = G.tab === 'hoy' && !G.entityId && !G.characterId && !G.entryId ? 'on' : '';
-  document.getElementById('nav-cronica').className = (G.tab === 'cronica' || G.entryId) ? 'on' : '';
-  document.getElementById('nav-actores').className = (G.tab === 'actores' || G.entityId || G.characterId) ? 'on' : '';
+function chooseEntityAction(e) {
+  var role = (e.role || '').toLowerCase();
+  var r = rnd();
+  if (e.mood < 35) return 'negotiate';
+  if (e.kind === 'Sindicato') return r < 0.35 ? 'mediate' : r < 0.65 ? 'organize' : r < 0.9 ? 'mobilize' : 'communicate';
+  if (e.kind === 'Empresa') return r < 0.35 ? 'produce' : r < 0.65 ? 'negotiate' : r < 0.9 ? 'cut' : 'lobby';
+  if (e.kind === 'Partido') return r < 0.35 ? 'campaign' : r < 0.65 ? 'legislate' : r < 0.9 ? 'negotiate' : 'mobilize';
+  if (e.kind === 'Cámara') return r < 0.4 ? 'debate' : r < 0.75 ? 'vote' : r < 0.95 ? 'legislate' : 'investigate';
+  if (e.kind === 'Central') return r < 0.4 ? 'mediate' : r < 0.75 ? 'coordinate' : 'mobilize';
+  if (e.kind === 'Medio') return r < 0.4 ? 'report' : r < 0.75 ? 'editorial' : r < 0.95 ? 'interview' : 'campaign';
+  if (e.kind === 'Tribunal') return r < 0.45 ? 'adjudicate' : r < 0.8 ? 'rule' : 'dismiss';
+  if (e.kind === 'Comunidad') return r < 0.45 ? 'mobilize' : r < 0.75 ? 'support' : 'attend';
+  if (e.kind === 'Estado') return r < 0.4 ? 'regulate' : r < 0.75 ? 'negotiate' : 'legislate';
+  return 'negotiate';
 }
 
-function renderTop(){
-  return '<div class="brand-row">' +
-    '<div class="brand"><h1>La Conducción</h1><div class="sub">Crónica de luchas · observador</div></div>' +
-    '<div class="obs">Solo<br>observás</div>' +
+function applyEntityAction(e, action) {
+  var a = ACTIONS[action];
+  if (!a) return e.name + ' actúa.';
+  var ok = rnd() * 100 < clamp(40 + e.power * 0.4 + (e.mood - 50) * 0.3, 0, 90);
+  e.mood = clamp(e.mood + (ok ? 2 : -1), 0, 100);
+  e.power = clamp(e.power + (ok ? 1 : -0.5), 0, 100);
+  applyWorldEffects(effectFor(e.kind, action));
+  var target = {
+    rest: 'el turno', negotiate: 'con la contraparte', organize: 'con la base',
+    mobilize: 'con la base', mediate: 'entre las partes', communicate: 'con el público',
+    investigate: 'el caso', report: 'la agenda', editorial: 'la agenda',
+    interview: 'la actualidad', legislate: 'en la política', debate: 'en la Cámara',
+    vote: 'en la Cámara', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
+    regulate: 'la operación', produce: 'la producción', cut: 'la operación',
+    campaign: 'la opinión', support: 'la causa', attend: 'la convocatoria',
+    inspect: 'la operación', respond: 'la situación', coordinate: 'los sectores',
+    lobby: 'la política'
+  }[action] || 'la situación';
+  return e.name + ' ' + a.verb + ' ' + target + '. ' + (ok ? 'El movimiento avanza.' : 'La conversación se enfría.');
+}
+
+function addChronicle(e) {
+  if (!e || !e.text) return;
+  e.date = e.date || fmtDate(G.date);
+  e.time = e.time || G.shift;
+  e.actor = e.actor || 'El mundo';
+  e.entity = e.entity || 'El mundo';
+  e.action = e.action || 'mobilize';
+  e.importance = e.importance || 1;
+  G.chronicle.push(e);
+  if (G.chronicle.length > 600) G.chronicle.splice(0, G.chronicle.length - 600);
+}
+
+function actCharacter(c) {
+  if (c.energy < 15) {
+    c.energy = clamp(c.energy + 20, 0, 100);
+    c.mood = clamp(c.mood + 2, 0, 100);
+    c.lastActions.push({ action: 'rest', text: c.name + ' descansa para recuperar energía.', date: fmtDate(G.date) });
+    if (c.lastActions.length > 12) c.lastActions.shift();
+    return;
+  }
+  var ent = entityById(c.entity);
+  if (!ent) return;
+  var action = chooseAction(c, ent);
+  var text = applyAction(c, action, ent);
+  c.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
+  if (c.lastActions.length > 12) c.lastActions.shift();
+  if (rnd() < 0.018) addChronicle({ action: action, text: text, actor: c.name, entity: ent.name, importance: 1 });
+}
+
+function actEntity(e) {
+  var action = chooseEntityAction(e);
+  var text = applyEntityAction(e, action);
+  e.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
+  if (e.lastActions.length > 12) e.lastActions.shift();
+  if (rnd() < 0.12) addChronicle({ action: action, text: text, actor: e.name, entity: e.name, importance: 2 });
+}
+
+function weeklyPhase() {
+  if (G.world.tension > 70 && rnd() < 0.45) {
+    addChronicle({ action: 'mobilize', text: 'La semana se cierra más tensa y la atención pública se mueve.', actor: 'El mundo', entity: 'El mundo', importance: 2 });
+  }
+  G.world.inflation = clamp(G.world.inflation + (rnd() * 1.6 - 0.8), 0, 200);
+  G.world.unemployment = clamp(G.world.unemployment + (rnd() * 0.8 - 0.4), 0, 50);
+}
+
+function monthlyPhase() {
+  var w = G.world;
+  w.inflation = clamp(w.inflation + 0.8 + (w.publicSupport - 50) * 0.02, 0, 200);
+  w.unemployment = clamp(w.unemployment + 0.5 - (w.publicSupport - 50) * 0.03, 0, 50);
+  w.trust = clamp(w.trust + (w.publicSupport - 50) * 0.06, 0, 100);
+  G.entities.forEach(function (e) {
+    if (e.kind === 'Sindicato' || e.kind === 'Comunidad') e.mood = clamp(e.mood + (w.publicSupport - 50) * 0.05, 0, 100);
+    else e.mood = clamp(e.mood - (w.publicSupport - 50) * 0.04, 0, 100);
+  });
+  addChronicle({ action: 'regulate', text: 'El mes se cierra con la economía y la tensión cambiando.', actor: 'El mundo', entity: 'El mundo', importance: 1 });
+  if (G.date.getMonth() === 9 && G.date.getFullYear() % 4 === 0) electionPhase();
+}
+
+function electionPhase() {
+  var parties = G.entities.filter(function (e) { return e.kind === 'Partido'; });
+  if (!parties.length) return;
+  var scores = parties.map(function (p) { return p.power * 0.6 + p.mood * 0.4 + (rnd() * 20 - 10); });
+  var idx = 0;
+  for (var i = 1; i < scores.length; i++) if (scores[i] > scores[idx]) idx = i;
+  var winner = parties[idx];
+  parties.forEach(function (p, i) { p.mood = clamp(p.mood + (i === idx ? 8 : -4), 0, 100); });
+  var goven = entityById('gobierno');
+  if (goven) goven.mood = clamp(goven.mood + (winner.mood - 50) * 0.1, 0, 100);
+  addChronicle({ action: 'campaign', text: 'Las elecciones terminan con ' + winner.name + ' en la cima de la escena política.', actor: winner.name, entity: winner.name, importance: 3 });
+}
+
+function tickDay() {
+  G.date = addDays(G.date, 1);
+  G.day++;
+  G.shift = SHIFTS[(G.day - 1) % SHIFTS.length];
+  G.characters.forEach(actCharacter);
+  G.entities.forEach(actEntity);
+  if (G.day % 7 === 0) weeklyPhase();
+  if (G.date.getDate() === 1 && G.day > 1) monthlyPhase();
+}
+
+function advanceDays(n) {
+  for (var i = 0; i < n; i++) tickDay();
+  render();
+}
+
+function advanceMonths(n) {
+  var target = new Date(G.date.getFullYear(), G.date.getMonth() + n, 1);
+  target = new Date(target.getFullYear(), target.getMonth(), Math.min(G.date.getDate(), daysInMonth(target.getFullYear(), target.getMonth())));
+  var guard = 0;
+  while (G.date < target && guard < 20000) { tickDay(); guard++; }
+  render();
+}
+
+function renderTop() {
+  return '<div class="topbar"><div class="brand">LA CONDUCCIÓN <span>Simulación de mundo laboral</span></div><div class="day">' + fmtDate(G.date) + '</div></div>';
+}
+
+function worldCards() {
+  var w = G.world;
+  return '<div class="world-grid">' +
+    '<div class="world-card"><span>Inflación</span><b>' + fmtNum(w.inflation) + '</b>' + miniBar(w.inflation * 2) + '</div>' +
+    '<div class="world-card"><span>Desempleo</span><b>' + fmtNum(w.unemployment) + '%</b>' + miniBar(w.unemployment * 3) + '</div>' +
+    '<div class="world-card"><span>Tensión</span><b>' + Math.round(w.tension) + '</b>' + miniBar(w.tension) + '</div>' +
+    '<div class="world-card"><span>Prensa</span><b>' + Math.round(w.pressTone) + '</b>' + miniBar(w.pressTone) + '</div>' +
+    '<div class="world-card"><span>Público</span><b>' + Math.round(w.publicSupport) + '</b>' + miniBar(w.publicSupport) + '</div>' +
+    '<div class="world-card"><span>Confianza</span><b>' + Math.round(w.trust) + '</b>' + miniBar(w.trust) + '</div>' +
+    '</div>';
+}
+
+function entityMiniRow(e) {
+  return '<button class="entity-row" onclick="openEntity(\'' + e.id + '\')">' +
+    '<span class="mono">' + e.monogram + '</span>' +
+    '<span class="er-main"><b>' + e.name + '</b><small>' + e.kind + ' · ' + e.role + '</small></span>' +
+    '<span class="er-mood">' + Math.round(e.mood) + '</span>' +
+    '</button>';
+}
+
+function renderRecentEntries(n) {
+  var arr = G.chronicle.slice(-n).reverse();
+  if (!arr.length) return '<p class="empty">Todavía no hay crónicas. Avanzá el tiempo para que el mundo actúe.</p>';
+  return arr.map(renderEntry).join('');
+}
+
+function renderEntry(e) {
+  var a = ACTIONS[e.action] || { label: 'Acto' };
+  return '<article class="entry-card">' +
+    '<div class="entry-head"><span class="entry-date">' + e.date + ' · ' + e.time + '</span><span class="entry-action">' + a.label + '</span></div>' +
+    '<p class="entry-text">' + e.text + '</p>' +
+    '<div class="entry-meta">' + e.actor + ' · ' + e.entity + '</div>' +
+    '</article>';
+}
+
+function renderHoy() {
+  var w = G.world;
+  return '<section class="screen">' +
+    '<div class="season-pill">' + seasonOf(G.date) + ' · día ' + G.day + ' · ' + G.shift + '</div>' +
+    '<div class="phase-line">' + fmtDate(G.date) + ' · mundo simulado</div>' +
+    '<div class="time-grid">' +
+      '<button onclick="advanceDays(1)">1 día</button>' +
+      '<button onclick="advanceDays(7)">1 semana</button>' +
+      '<button class="primary" onclick="advanceMonths(1)">1 mes</button>' +
     '</div>' +
-    '<div class="date-top"><span>' + fmtDate(G.date) + '</span><span>Día ' + dayNumber() + '</span></div>';
+    '<div class="card"><h2>El mundo ahora</h2>' + worldCards() +
+      '<p class="muted small">Leyes en el sistema: ' + w.laws.length + ' · Casos en los tribunales: ' + w.cases.length + '</p>' +
+    '</div>' +
+    '<div class="card"><h2>Entidades</h2>' + G.entities.map(entityMiniRow).join('') + '</div>' +
+    '<div class="card"><h2>Últimas crónicas</h2>' + renderRecentEntries(4) +
+      '<button class="wide" onclick="setTab(\'cronica\')">Ver crónica completa</button>' +
+    '</div>' +
+    '</section>';
 }
 
-function dayNumber(){
-  var start = new Date(2026, 2, 1);
-  return Math.floor((G.date - start) / 86400000) + 1;
+function renderCronica() {
+  return '<section class="screen">' +
+    '<div class="card"><h2>Crónica simulada</h2>' +
+    '<p class="muted">Las crónicas se generan a partir de las acciones de los personajes y las entidades. No están escritas de antemano.</p>' +
+    '<p class="muted small">' + G.chronicle.length + ' registros.</p>' +
+    '</div>' +
+    (G.chronicle.length ? G.chronicle.slice(-300).reverse().map(renderEntry).join('') : '<div class="card"><p class="empty">Todavía no hay crónicas.</p></div>') +
+    '</section>';
 }
 
-function renderHoy(){
-  var latest = G.chronicle[G.chronicle.length - 1];
-  var html = '';
-  html += '<section class="section"><div class="section-head"><h2>Avanzar el tiempo</h2><span>solo elegís cuánto</span></div>';
-  html += '<div class="card">';
-  html += '<div class="time-grid">';
-  html += '<button class="btn" onclick="advanceDays(1)">1 día</button>';
-  html += '<button class="btn" onclick="advanceDays(7)">1 semana</button>';
-  html += '<button class="btn primary" onclick="advanceMonths(1)">1 mes</button>';
-  html += '</div>';
-  html += '<div class="hint">No decidís nada. Avanzás el tiempo y la crónica, las entidades y sus personajes se mueven.</div>';
-  html += '</div>';
-  if(G.lastAdvance){
-    html += '<div class="toast"><b>Avanzaste</b>' + G.lastAdvance.from + ' → ' + G.lastAdvance.to + ' · ' + G.lastAdvance.added + ' crónica' + (G.lastAdvance.added === 1 ? '' : 's') + ' nueva' + (G.lastAdvance.added === 1 ? '' : 's') + '.</div>';
+function entityActionList(e) {
+  if (!e.lastActions || !e.lastActions.length) return '<p class="empty">Sin actos registrados.</p>';
+  return e.lastActions.slice().reverse().map(function (a) {
+    var label = (ACTIONS[a.action] || { label: 'Acto' }).label;
+    return '<div class="action-item"><div class="act">' + label + ' · ' + a.date + '</div><div class="who">' + e.name + '</div><div>' + a.text + '</div></div>';
+  }).join('');
+}
+
+function characterActionList(c) {
+  if (!c.lastActions || !c.lastActions.length) return '<p class="empty">Sin actos registrados.</p>';
+  return c.lastActions.slice().reverse().map(function (a) {
+    var label = (ACTIONS[a.action] || { label: 'Acto' }).label;
+    return '<div class="action-item"><div class="act">' + label + ' · ' + a.date + '</div><div>' + a.text + '</div></div>';
+  }).join('');
+}
+
+function renderEntity(id) {
+  var e = entityById(id);
+  if (!e) { back(); return ''; }
+  var chars = e.chars.map(characterById).filter(Boolean);
+  return '<section class="screen">' +
+    '<button class="back" onclick="back()">← Actores</button>' +
+    '<div class="card">' +
+      '<div class="entity-head"><div><h2>' + e.name + '</h2><p class="muted">' + e.kind + ' · ' + e.role + '</p></div><div class="monogram">' + e.monogram + '</div></div>' +
+      '<p class="desc">' + e.desc + '</p>' +
+      statLine('Ánimo', e.mood) +
+      statLine('Poder', e.power) +
+    '</div>' +
+    '<div class="card"><h2>Personajes</h2>' +
+      (chars.length ? chars.map(function (c) {
+        return '<button class="character-row" onclick="openCharacter(\'' + c.id + '\')"><span class="mono">' + initials(c.name) + '</span><span class="er-main"><b>' + c.name + '</b><small>' + c.role + ' · ' + c.tone + '</small></span><span class="er-mood">' + Math.round(c.mood) + '</span></button>';
+      }).join('') : '<p class="empty">Sin personajes.</p>') +
+    '</div>' +
+    '<div class="card"><h2>Actos recientes de la entidad</h2>' + entityActionList(e) + '</div>' +
+    '</section>';
+}
+
+function renderCharacter(id) {
+  var c = characterById(id);
+  if (!c) { back(); return ''; }
+  var ent = characterEntity(c);
+  return '<section class="screen">' +
+    '<button class="back" onclick="back()">← Actores</button>' +
+    '<div class="card">' +
+      '<div class="entity-head"><div><h2>' + c.name + '</h2><p class="muted">' + c.role + ' · ' + (ent ? ent.name : 'Sin entidad') + '</p></div><div class="monogram">' + initials(c.name) + '</div></div>' +
+      '<p class="muted">' + c.age + ' años · ' + c.tone + ' · ' + c.stance + '</p>' +
+      statLine('Ánimo', c.mood) +
+      statLine('Energía', c.energy) +
+      '<div class="trait-box">' +
+        traitRow('Liderazgo', c.traits.lead) +
+        traitRow('Agresividad', c.traits.agg) +
+        traitRow('Pragmatismo', c.traits.prag) +
+        traitRow('Lealtad', c.traits.loy) +
+      '</div>' +
+      '<p class="agenda"><b>Qué quiere:</b> ' + c.agenda + '</p>' +
+    '</div>' +
+    '<div class="card"><h2>Últimos actos</h2>' + characterActionList(c) + '</div>' +
+    '</section>';
+}
+
+function render() {
+  if (!G || typeof document === 'undefined') return;
+  var view = document.getElementById('view');
+  var top = document.getElementById('top');
+  if (!view || !top) return;
+  if (G.tab === 'detail') {
+    if (G.character) view.innerHTML = renderCharacter(G.character);
+    else if (G.entity) view.innerHTML = renderEntity(G.entity);
+    else { G.tab = 'actores'; view.innerHTML = renderActores(); }
+  } else if (G.tab === 'cronica') {
+    view.innerHTML = renderCronica();
+  } else if (G.tab === 'actores') {
+    view.innerHTML = renderActores();
   } else {
-    html += '<div class="toast"><b>Modo observador</b>Presioná un botón para pasar el tiempo. La crónica empieza a llenarse.</div>';
+    view.innerHTML = renderHoy();
   }
-  html += '</section>';
-
-  html += '<section class="section"><div class="section-head"><h2>El mundo ahora</h2><button onclick="setTab(\'actores\')">Ver actores</button></div>';
-  ENTITIES.forEach(function(e){
-    html += '<button class="entity-row" onclick="openEntity(\'' + e.id + '\')">';
-    html += '<span class="seal ' + (e.color === 'blue' ? 'blue' : (e.color === 'green' ? 'green' : (e.color === 'red' ? 'red' : ''))) + '">' + e.monogram + '</span>';
-    html += '<span class="er-body"><span class="er-top"><span class="er-name">' + e.name + '</span><span class="er-mood">' + moodLabel(e.mood) + '</span></span>';
-    html += '<span class="er-role">' + e.role + '</span>';
-    html += '<span class="mood"><i style="width:' + e.mood + '%;background:' + moodColor(e.mood) + '"></i></span>';
-    html += '<span class="mood-label">' + e.characters.length + ' personajes</span></span>';
-    html += '</button>';
-  });
-  html += '</section>';
-
-  html += '<section class="section"><div class="section-head"><h2>Última crónica</h2><button onclick="setTab(\'cronica\')">Abrir</button></div>';
-  if(latest){
-    html += '<button class="entry-card" onclick="openEntry(\'' + latest.date + '|' + latest.title + '\')">';
-    html += '<div class="entry-top"><span>' + fmtDate(parseDate(latest.date)) + '</span><span class="entry-tag">' + latest.tag + '</span></div>';
-    html += '<div class="entry-title">' + latest.title + '</div>';
-    html += '<div class="entry-text">' + latest.text.slice(0, 180) + (latest.text.length > 180 ? '...' : '') + '</div>';
-    html += '</button>';
-  } else {
-    html += '<div class="empty">Todavía no hay crónica. Avanzá el tiempo.</div>';
-  }
-  html += '</section>';
-
-  html += '<footer class="foot">Crónica, actores y personajes escritos a mano. No hay decisiones del jugador: solo avanzar el tiempo y leer.</footer>';
-  return html;
+  top.innerHTML = renderTop();
+  var nav = document.getElementById('nav-' + G.tab);
+  if (nav) nav.classList.add('active');
+  var nav2 = document.getElementById('nav-actores');
+  if (G.tab === 'detail' && nav2) nav2.classList.add('active');
 }
 
-function renderChronicle(){
-  var html = '<section class="section"><div class="section-head"><h2>Crónica</h2><span>' + G.chronicle.length + ' registros</span></div>';
-  if(!G.chronicle.length){
-    html += '<div class="empty">Todavía no hay crónica. Avanzá el tiempo desde Hoy.</div>';
-  } else {
-    var list = G.chronicle.slice().reverse();
-    html += '<div class="chrono-list">';
-    list.forEach(function(e){
-      html += '<button class="entry-card" onclick="openEntry(\'' + e.date + '|' + e.title + '\')">';
-      html += '<div class="entry-top"><span>' + fmtShort(parseDate(e.date)) + '</span><span class="entry-tag">' + e.tag + '</span></div>';
-      html += '<div class="entry-title">' + e.title + '</div>';
-      html += '<div class="entry-text">' + e.text.slice(0, 160) + (e.text.length > 160 ? '...' : '') + '</div>';
-      html += '</button>';
-    });
-    html += '</div>';
-  }
-  html += '</section><footer class="foot">Las crónicas se suman al avanzar el tiempo.</footer>';
-  return html;
+function renderActores() {
+  return '<section class="screen">' +
+    '<div class="card"><h2>Actores</h2><p class="muted">Cada entidad y cada personaje actúan dentro del simulador. Abrí una ficha para ver sus últimos actos.</p></div>' +
+    G.entities.map(entityMiniRow).join('') +
+    '</section>';
 }
 
-function renderActors(){
-  var html = '<section class="section"><div class="section-head"><h2>Actores</h2><span>' + ENTITIES.length + ' entidades</span></div>';
-  ENTITIES.forEach(function(e){
-    html += '<button class="entity-row" onclick="openEntity(\'' + e.id + '\')">';
-    html += '<span class="seal ' + (e.color === 'blue' ? 'blue' : (e.color === 'green' ? 'green' : (e.color === 'red' ? 'red' : ''))) + '">' + e.monogram + '</span>';
-    html += '<span class="er-body"><span class="er-top"><span class="er-name">' + e.name + '</span><span class="er-mood">' + moodLabel(e.mood) + '</span></span>';
-    html += '<span class="er-role">' + e.role + '</span>';
-    html += '<span class="mood"><i style="width:' + e.mood + '%;background:' + moodColor(e.mood) + '"></i></span>';
-    html += '<span class="mood-label">' + e.characters.length + ' personajes</span></span>';
-    html += '</button>';
-  });
-  html += '</section><footer class="foot">Tocá un actor para ver sus personajes.</footer>';
-  return html;
+function setTab(tab) {
+  if (tab === 'detail') return;
+  G.tab = tab;
+  G.entity = null;
+  G.character = null;
+  render();
 }
 
-function renderEntity(){
-  var e = entityById(G.entityId);
-  if(!e){ G.entityId = null; return renderActors(); }
-  var html = '<div class="back-row"><button class="btn ghost" onclick="back()">Volver</button><span class="mono">' + e.characters.length + ' personajes</span></div>';
-  html += '<div class="entity-hero"><div class="hero-top">';
-  html += '<span class="seal hero-seal ' + (e.color === 'blue' ? 'blue' : (e.color === 'green' ? 'green' : (e.color === 'red' ? 'red' : ''))) + '">' + e.monogram + '</span>';
-  html += '<div><h2>' + e.name + '</h2><div class="hero-role">' + e.role + '</div></div>';
-  html += '</div><p>' + e.desc + '</p>';
-  html += '<div class="meta-grid">';
-  html += '<div class="meta-box"><span>Ánimo</span><b>' + moodLabel(e.mood) + '</b></div>';
-  html += '<div class="meta-box"><span>Personajes</span><b>' + e.characters.length + '</b></div>';
-  html += '</div>';
-  html += '<div class="mood"><i style="width:' + e.mood + '%;background:' + moodColor(e.mood) + '"></i></div>';
-  html += '</div>';
-  html += '<section class="section"><div class="section-head"><h2>Personajes</h2><span>tocá uno</span></div>';
-  e.characters.forEach(function(cid){
-    var c = charById(cid);
-    if(!c) return;
-    html += '<button class="character-row" onclick="openCharacter(\'' + cid + '\')">';
-    html += '<span class="c-seal">' + c.name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2) + '</span>';
-    html += '<span class="c-body"><span class="c-name">' + c.name + '</span><span class="c-role">' + c.role + '</span></span>';
-    html += '<span class="c-mood">' + moodLabel(c.mood) + '</span>';
-    html += '</button>';
-  });
-  html += '</section>';
-  return html;
+function openEntity(id) {
+  G.tab = 'detail';
+  G.entity = id;
+  G.character = null;
+  render();
 }
 
-function renderCharacter(){
-  var c = charById(G.characterId);
-  if(!c){ G.characterId = null; return renderActors(); }
-  var html = '<div class="back-row"><button class="btn ghost" onclick="back()">Volver</button><span class="mono">' + (entityById(c.entity) ? entityById(c.entity).name : '') + '</span></div>';
-  html += '<div class="char-hero"><div class="c-top">';
-  html += '<span class="seal c-seal">' + c.name.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2) + '</span>';
-  html += '<div><h2>' + c.name + '</h2><div class="c-role">' + c.role + '</div></div>';
-  html += '</div><p class="c-note">' + c.note + '</p>';
-  html += '<div class="meta-grid">';
-  html += '<div class="meta-box"><span>Edad</span><b>' + c.age + '</b></div>';
-  html += '<div class="meta-box"><span>Ánimo</span><b>' + moodLabel(c.mood) + '</b></div>';
-  html += '<div class="meta-box"><span>Tono</span><b>' + c.tone + '</b></div>';
-  html += '<div class="meta-box"><span>Postura</span><b>' + c.stance + '</b></div>';
-  html += '</div>';
-  html += '<div class="mood"><i style="width:' + c.mood + '%;background:' + moodColor(c.mood) + '"></i></div>';
-  html += '</div>';
-  html += '<section class="section"><div class="section-head"><h2>Detalle</h2></div>';
-  html += '<div class="card"><h3>Qué busca</h3><p>' + c.wants + '</p></div>';
-  html += '<div class="card"><h3>Qué teme</h3><p>' + c.fears + '</p></div>';
-  html += '</section>';
-  return html;
+function openCharacter(id) {
+  G.tab = 'detail';
+  G.character = id;
+  G.entity = null;
+  render();
 }
 
-function renderEntry(){
-  var entry = null;
-  for(var i=0;i<G.chronicle.length;i++){
-    var e = G.chronicle[i];
-    if(e.date + '|' + e.title === G.entryId){ entry = e; break; }
-  }
-  if(!entry){ G.entryId = null; return renderChronicle(); }
-  var ent = entry.entity ? entityById(entry.entity) : null;
-  var html = '<div class="back-row"><button class="btn ghost" onclick="back()">Volver</button><span class="mono">' + G.chronicle.length + ' registros</span></div>';
-  html += '<article class="entry-full">';
-  html += '<div class="dateline"><span>' + fmtDate(parseDate(entry.date)) + '</span><span>' + entry.tag + '</span></div>';
-  html += '<h2>' + entry.title + '</h2>';
-  html += '<div class="body"><p>' + entry.text + '</p></div>';
-  html += '</article>';
-  if(ent){
-    html += '<button class="btn" onclick="openEntity(\'' + ent.id + '\')">Ver ' + ent.name + '</button>';
-  }
-  html += '<div class="back-row"><button class="btn ghost" onclick="back()">Volver a la crónica</button></div>';
-  return html;
-}
-
-function parseDate(s){
-  var p = s.split('-');
-  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+function back() {
+  G.tab = 'actores';
+  G.entity = null;
+  G.character = null;
+  render();
 }
 
 if (typeof document !== 'undefined') init();
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {getG:function(){return G;}, advanceDays:advanceDays, advanceMonths:advanceMonths, openEntity:openEntity, openCharacter:openCharacter, openEntry:openEntry, setTab:setTab, back:back, ENTITIES:ENTITIES, CHARACTERS:CHARACTERS, CHRONICLE:CHRONICLE};
+  module.exports = {
+    init: init,
+    getG: function () { return G; },
+    advanceDays: advanceDays,
+    advanceMonths: advanceMonths,
+    openEntity: openEntity,
+    openCharacter: openCharacter,
+    back: back,
+    setTab: setTab,
+    render: render,
+    ENTITIES: ENTITIES,
+    CHARACTERS: function () { return G ? G.characters : []; },
+    CHRONICLE: function () { return G ? G.chronicle : []; }
+  };
 }
 </script>
 </body>
