@@ -8,7 +8,7 @@ Un solo archivo HTML, mobile first. El humano observa y avanza el tiempo. No hay
 - **34 personajes** con rol, edad, tono, postura, rasgos (liderazgo, agresividad, pragmatismo, lealtad), ánimo, energía y una agenda propia.
 - **Simulación continua**: todos los personajes y todas las entidades actúan cada día. Cada 7 días pasa una fase semanal; al cambiar de mes pasa una fase mensual. Hay temporadas y elecciones cada 4 años en octubre.
 - **Mundo**: inflación, desempleo, tensión, tono de prensa, apoyo público y confianza cambian con las acciones. Las cámaras pueden crear leyes y los tribunales casos.
-- **Crónica generada**: las entradas no están escritas de antemano. Se producen de las acciones simuladas. La lista se mantiene en los últimos 600 registros.
+- **Crónica generada y extensa**: las entradas no están escritas de antemano. Se producen de las acciones simuladas y incluyen titular, lead, cuerpo, actores y efectos sobre el mundo. Hay también cierres semanales y mensuales que resumen el estado del sistema. La lista se mantiene en los últimos 800 registros y la Crónica muestra los últimos 300 agrupados por día.
 - **Fichas**: cada entidad muestra sus personajes y actos recientes; cada personaje muestra sus actos recientes y sus rasgos.
 
 ## Controles
