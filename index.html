@@ -265,7 +265,7 @@ header.top{
 nav.nav{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:0;width:100%;max-width:560px;
-  display:grid;grid-template-columns:repeat(3,1fr);
+  display:grid;grid-template-columns:repeat(4,1fr);
   background:var(--ink);color:#d8d0bb;
   border-top:4px solid var(--orange);
   padding-bottom:env(safe-area-inset-bottom);
@@ -325,6 +325,19 @@ footer.foot{
 .day-block{margin-top:12px}
 .day-head{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:7px 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
 
+
+.entry-case{border:1px dashed var(--line);background:rgba(255,255,255,.16);padding:8px;margin:8px 0 0}
+.entry-case div{display:grid;grid-template-columns:82px 1fr;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}
+.entry-case div:first-child{border-top:none}
+.entry-case span{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.entry-case p{margin:0;font-size:11px;line-height:1.4}
+.entry-case ul{margin:0;padding-left:14px;font-size:11px;line-height:1.4}
+.case-parties{display:grid;gap:8px;margin:10px 0}
+.case-party{border:1.5px solid var(--ink);background:var(--paper3);padding:9px}
+.case-party b{display:block;font-size:13px}
+.case-party small{display:block;color:var(--muted);font-size:11px;margin:2px 0}
+.case-party span{display:block;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -335,6 +348,7 @@ footer.foot{
     <button onclick="setTab('hoy')" id="nav-hoy"><span class="n">◷</span>Hoy</button>
     <button onclick="setTab('cronica')" id="nav-cronica"><span class="n">▤</span>Crónica</button>
     <button onclick="setTab('actores')" id="nav-actores"><span class="n">☙</span>Actores</button>
+    <button onclick="setTab('casos')" id="nav-casos"><span class="n">⚖</span>Casos</button>
   </nav>
 </div>
 <script>
@@ -481,8 +495,13 @@ function init() {
     world: makeWorld(),
     tab: 'hoy',
     entity: null,
-    character: null
+    character: null,
+    case: null
   };
+  var dm = caseDetailsForPair(entityById('sind_metal'), entityById('metal_plant'));
+  var dc = caseDetailsForPair(entityById('sind_cam'), entityById('concesion'));
+  openCaseFile(entityById('tribunal_laboral'), entityById('sind_metal'), entityById('metal_plant'), dm.cause, dm.claim, 'laboral');
+  openCaseFile(entityById('tribunal_laboral'), entityById('sind_cam'), entityById('concesion'), dc.cause, dc.claim, 'transporte');
   tickDay();
   render();
 }
@@ -611,9 +630,252 @@ function addLaw(ent, c) {
   if (G.world.laws.length > 20) G.world.laws.shift();
 }
 
-function addCase(ent, c) {
-  G.world.cases.push({ id: 'C' + (G.world.cases.length + 1), title: c.name + ' abre un caso', court: ent.name, date: fmtDate(G.date) });
-  if (G.world.cases.length > 20) G.world.cases.shift();
+function firstCharacter(e) {
+  if (!e) return null;
+  return e.chars.map(characterById).filter(Boolean)[0] || null;
+}
+
+function entityPower(e) {
+  return e ? e.power : 50;
+}
+
+function pairKey(a, b) {
+  return [a.id, b.id].sort().join('|');
+}
+
+function causeFor(a, b) {
+  var k = pairKey(a, b);
+  if (k === 'sind_metal|metal_plant') return 'Renovación colectiva y paritaria incumplida';
+  if (k === 'sind_cam|concesion') return 'Detención de rutas y descuentos no autorizados';
+  if (k === 'sind_doc|gobierno') return 'Escala docente y condiciones de jornada';
+  if (k === 'sind_doc|metal_plant') return 'Presión por contratación y condiciones de trabajo';
+  return 'Conflicto laboral escalado';
+}
+
+function caseDetailsForPair(a, b) {
+  var x = a.id, y = b.id;
+  if ((x === 'sind_metal' && y === 'metal_plant') || (x === 'metal_plant' && y === 'sind_metal')) return { cause: 'Renovación colectiva y paritaria incumplida', claim: 'Reconocimiento de mejoras y pago de diferencias' };
+  if ((x === 'sind_cam' && y === 'concesion') || (x === 'concesion' && y === 'sind_cam')) return { cause: 'Detención de rutas y descuentos no autorizados', claim: 'Reintegro de derechos y restablecimiento de rutas' };
+  if ((x === 'sind_doc' && y === 'gobierno') || (x === 'gobierno' && y === 'sind_doc')) return { cause: 'Escala docente y condiciones de jornada', claim: 'Ajuste de escala y reducción de jornada' };
+  if ((x === 'sind_doc' && y === 'metal_plant') || (x === 'metal_plant' && y === 'sind_doc')) return { cause: 'Presión por contratación y condiciones de trabajo', claim: 'Contrato formal y condiciones de trabajo' };
+  return { cause: 'Conflicto laboral escalado', claim: 'Resolución del conflicto y restablecimiento de condiciones' };
+}
+
+function claimFor(a, b) {
+  var k = pairKey(a, b);
+  if (k === 'sind_metal|metal_plant') return 'Reconocimiento de mejoras y pago de diferencias';
+  if (k === 'sind_cam|concesion') return 'Reintegro de derechos y restablecimiento de rutas';
+  if (k === 'sind_doc|gobierno') return 'Ajuste de escala y reducción de jornada';
+  if (k === 'sind_doc|metal_plant') return 'Contrato formal y condiciones de trabajo';
+  return 'Resolución del conflicto y restablecimiento de condiciones';
+}
+
+function openCaseFile(court, plaintiff, defendant, cause, claim, topic) {
+  if (!court || !plaintiff || !defendant) return null;
+  var existing = G.world.cases.filter(function (c) {
+    return c.court === court.id && c.plaintiff === plaintiff.id && c.defendant === defendant.id && (c.status === 'tramitando' || c.status === 'audiencia');
+  })[0];
+  if (existing) return existing;
+  var p = firstCharacter(plaintiff);
+  var d = firstCharacter(defendant);
+  var cse = {
+    id: 'C' + (G.world.cases.length + 1),
+    title: cause + ': ' + plaintiff.name + ' c./ ' + defendant.name,
+    court: court.id,
+    courtName: court.name,
+    plaintiff: plaintiff.id,
+    defendant: defendant.id,
+    cause: cause,
+    claim: claim,
+    topic: topic || 'trabajo',
+    status: 'tramitando',
+    filed: fmtDate(G.date),
+    hearing: null,
+    ruling: null,
+    rulingDate: null,
+    evidence: 50,
+    merits: clamp(50 + (plaintiff.mood - defendant.mood) * 0.35 + (rnd() * 10 - 5), 0, 100),
+    parties: [
+      { name: plaintiff.name, entityId: plaintiff.id, role: 'demandante', representative: p ? p.name : '—', position: 'Exige una resolución favorable a su reclamo.', mood: plaintiff.mood },
+      { name: defendant.name, entityId: defendant.id, role: 'demandado', representative: d ? d.name : '—', position: 'Sostiene que el reclamo no corresponde o requiere más prueba.', mood: defendant.mood }
+    ],
+    reactions: ['Se constituye la causa en trámite.'],
+    history: [{ date: fmtDate(G.date), text: 'Se radica el escrito y se designa tribunal.' }]
+  };
+  G.world.cases.push(cse);
+  if (G.world.cases.length > 30) G.world.cases.shift();
+  addChronicle({
+    kind: 'caso', kindLabel: 'Caso',
+    headline: 'Se abre un caso: ' + cse.title,
+    lead: 'Detonante: ' + cause + '. Partes: ' + plaintiff.name + ' c./ ' + defendant.name + '. La demanda pide: ' + claim + '.',
+    body: 'El tribunal ' + court.name + ' recibe la causa. Se adjudica tramitación y se espera la activación de la audiencia.',
+    actors: [court.name, plaintiff.name, defendant.name],
+    actor: court.name, entity: court.name, action: 'adjudicate', importance: 3, effects: [],
+    text: 'Se abre un caso: ' + cse.title + '. Detonante: ' + cause + '. Partes: ' + plaintiff.name + ' c./ ' + defendant.name + '. La demanda pide: ' + claim + '.',
+    detonante: cause, partes: cse.parties, reacciones: cse.reactions, caseId: cse.id
+  });
+  return cse;
+}
+
+function caseById(id) {
+  if (!G) return null;
+  for (var i = 0; i < G.world.cases.length; i++) if (G.world.cases[i].id === id) return G.world.cases[i];
+  return null;
+}
+
+function pickCaseForCourt(court, action) {
+  var active = G.world.cases.filter(function (c) { return c.court === court.id && c.status !== 'resuelto' && c.status !== 'archivado'; });
+  if (!active.length) active = G.world.cases.filter(function (c) { return c.status !== 'resuelto' && c.status !== 'archivado'; });
+  if (!active.length) return null;
+  if (action === 'rule') return active.filter(function (c) { return c.status === 'audiencia'; })[0] || active[0];
+  if (action === 'adjudicate') return active.filter(function (c) { return c.status === 'tramitando'; })[0] || active[0];
+  if (action === 'dismiss') return active.filter(function (c) { return c.status === 'tramitando'; })[0] || active[0];
+  return active[0];
+}
+
+function ensureCaseForCourt(court) {
+  var c = pickCaseForCourt(court, 'adjudicate');
+  if (c) return c;
+  var union = G.entities.filter(function (e) { return e.kind === 'Sindicato'; })[0];
+  var company = G.entities.filter(function (e) { return e.kind === 'Empresa'; })[0];
+  if (union && company) {
+    var d = caseDetailsForPair(union, company);
+    return openCaseFile(court, union, company, d.cause, d.claim, 'laboral');
+  }
+  return null;
+}
+
+function makeCaseEntry(cse, court, action, ok) {
+  var a = ACTIONS[action] || { label: 'Caso', verb: 'trata' };
+  var parties = cse.parties.map(function (p) { return p.name; });
+  var rel = cse.reactions.slice(-4);
+  var headline = court.name + ' ' + a.verb + ' el caso ' + cse.title;
+  var lead = 'Detonante: ' + cse.cause + '. Partes: ' + parties.join(' c./ ') + '. La demanda pide: ' + cse.claim + '.';
+  var verb = action === 'rule' ? 'resuelve la causa' : action === 'dismiss' ? 'archiva la causa' : action === 'investigate' ? 'ordena pruebas en la causa' : 'fija audiencia en la causa';
+  var body = court.name + ' ' + verb + '. ' + (cse.ruling || rel[rel.length - 1] || '') + ' ';
+  return {
+    kind: 'caso', kindLabel: 'Caso',
+    date: fmtDate(G.date), time: G.shift,
+    headline: headline, lead: lead, body: body,
+    actors: [court.name].concat(cse.parties.map(function (p) { return p.name; })),
+    actor: court.name, entity: court.name, action: action, importance: 3,
+    effects: [], text: headline + '. ' + lead + ' ' + body,
+    detonante: cse.cause, partes: cse.parties, reacciones: rel, caseId: cse.id
+  };
+}
+
+function processCase(cse, court, actor, action) {
+  if (!cse || ['resuelto', 'archivado'].indexOf(cse.status) >= 0) {
+    return { text: 'El caso ' + (cse ? cse.title : 'seleccionado') + ' ya está ' + (cse ? cse.status : 'procesado') + '.', ok: false, entry: null };
+  }
+  if (action === 'investigate') {
+    cse.evidence = clamp(cse.evidence + 12, 0, 100);
+    cse.status = 'audiencia';
+    cse.history.push({ date: fmtDate(G.date), text: 'Se ordenan diligencias de prueba y se multiplican actuaciones.' });
+    cse.reactions.push(actor.name + ' ordena recabar pruebas antes de la audiencia.');
+    return { text: makeCaseEntry(cse, court, action, true).text, ok: true, entry: makeCaseEntry(cse, court, action, true) };
+  }
+  if (action === 'adjudicate') {
+    cse.status = 'audiencia';
+    cse.hearing = fmtDate(G.date);
+    cse.history.push({ date: fmtDate(G.date), text: 'Se fija audiencia y se citan las partes.' });
+    cse.reactions.push('Las partes son citadas para la audiencia.');
+    return { text: makeCaseEntry(cse, court, action, true).text, ok: true, entry: makeCaseEntry(cse, court, action, true) };
+  }
+  if (action === 'rule' || action === 'dismiss') {
+    var plaintiff = entityById(cse.plaintiff);
+    var defendant = entityById(cse.defendant);
+    var merit = clamp(cse.merits + (cse.evidence - 50) * 0.45 + (entityPower(plaintiff) - entityPower(defendant)) * 0.12 + (rnd() * 20 - 10), 0, 100);
+    var plaintiffWins = action === 'rule' && merit >= 50;
+    if (action === 'dismiss') {
+      cse.status = 'archivado';
+      cse.ruling = 'Se archiva el caso por falta de prueba, falta de interés o defecto procesal.';
+    } else {
+      cse.status = 'resuelto';
+      cse.ruling = plaintiffWins ? 'Se concede la demanda: procede la reparación y el ajuste pedido.' : 'Se desestima la demanda por falta de prueba o por no acreditarse el reclamo.';
+    }
+    cse.rulingDate = fmtDate(G.date);
+    cse.history.push({ date: fmtDate(G.date), text: plaintiffWins ? 'La demanda es concedida.' : 'La demanda es desestimada o el caso se archiva.' });
+    if (plaintiff) {
+      plaintiff.mood = clamp(plaintiff.mood + (plaintiffWins ? 8 : -6), 0, 100);
+      plaintiff.power = clamp(plaintiff.power + (plaintiffWins ? 2 : -1), 0, 100);
+    }
+    if (defendant) {
+      defendant.mood = clamp(defendant.mood + (plaintiffWins ? -6 : 8), 0, 100);
+      defendant.power = clamp(defendant.power + (plaintiffWins ? -1 : 2), 0, 100);
+    }
+    G.world.tension = clamp(G.world.tension - 4, 0, 100);
+    G.world.publicSupport = clamp(G.world.publicSupport + 1, 0, 100);
+    cse.reactions.push(plaintiffWins ? cse.parties[0].name + ' recibe la victoría judicial.' : cse.parties[1].name + ' queda con la decisión a su favor.');
+    cse.reactions.push('El público mide la decisión.');
+    return { text: makeCaseEntry(cse, court, action, true).text, ok: true, entry: makeCaseEntry(cse, court, action, true) };
+  }
+  return { text: 'El tribunal no pudo procesar el caso.', ok: false, entry: null };
+}
+
+function triggerFor(action, ent, ok, cse) {
+  if (cse && cse.cause) return cse.cause;
+  if (action === 'mobilize') return G.world.tension > 65 ? 'La tensión supera el umbral' : 'Una medida genera descontento';
+  if (action === 'cut') return G.world.unemployment > 10 ? 'El desempleo presiona a la empresa' : 'Los costos presionan la margen';
+  if (action === 'negotiate') return 'Hay una propuesta económica o un plazo que vence';
+  if (action === 'produce') return 'La demanda sostiene la producción';
+  if (action === 'legislate') return 'Una iniciativa política entra en debate';
+  if (action === 'debate' || action === 'vote') return 'Un proyecto entra en discusión';
+  if (action === 'adjudicate' || action === 'rule' || action === 'dismiss' || action === 'investigate') return 'Hay un caso en el tribunal';
+  if (action === 'regulate') return 'Una norma o un conflicto exige regulación';
+  if (action === 'report' || action === 'editorial' || action === 'interview') return 'Un hecho se vuelve noticia';
+  if (action === 'campaign') return 'Se acerca una campaña o una elección';
+  if (action === 'support') return 'Hay una causa que necesita apoyo';
+  if (action === 'attend') return 'Hay una convocatoria';
+  if (action === 'inspect') return 'Hay una operación a inspeccionar';
+  if (action === 'respond') return 'Hay una situación que requiere respuesta';
+  if (action === 'coordinate') return 'Los sectores necesitan coordinación';
+  if (action === 'lobby') return 'Hay una decisión política en juego';
+  if (action === 'rest') return 'El turno exige descanso';
+  return 'Hay una situación que justifica la acción';
+}
+
+function reactionLines(actor, other, ent, action, ok) {
+  if (action === 'rest') return [actor.name + ' registra el descanso en el turno.', 'La operación sigue sin cambios.'];
+  var a = actor.name;
+  var o = other ? other.name : 'la contraparte';
+  if (ok) {
+    var r1 = actor.traits && actor.traits.agg > 65 ? a + ' sostiene su posición con firmeza.' : a + ' avanza, pero deja algunos puntos abiertos.';
+    var r2 = other && other.traits ? (other.traits.prag > 70 ? o + ' admite un ajuste técnico.' : o + ' resiste otros puntos y exige prueba.') : o + ' admite algún ajuste, pero no todo.';
+    return [r1, r2];
+  }
+  return [a + ' presiona su posición y no cierra el canal.', o + ' contraba y la conversación se enfría.'];
+}
+
+function contextSentence(ent, action, ok) {
+  var bits = [];
+  if (G.world.tension > 65) bits.push('la tensión ya está alta');
+  if (G.world.publicSupport < 40) bits.push('el público está frío');
+  if (G.world.inflation > 35) bits.push('la inflación presiona');
+  if (G.world.unemployment > 12) bits.push('el desempleo pesa');
+  if (!bits.length) bits.push(ent.kind === 'Empresa' ? 'la operación sigue cargada' : 'el clima político es relativamente tranquilo');
+  return bits.join('; ') + '.';
+}
+
+function reactionSentence(actor, ent, action, ok) {
+  if (action === 'rest') return 'El descanso devuelve energía y estabiliza el ánimo.';
+  if (!ok) return 'La conversación se enfría y queda pendiente un nuevo ajuste.';
+  if (ent.kind === 'Cámara') return 'El debate avanza y la medida queda en trámite.';
+  if (ent.kind === 'Tribunal') return 'El caso avanza, aunque no se cierra de inmediato.';
+  if (ent.kind === 'Empresa') return 'La empresa mantiene su posición, pero admite ajustes.';
+  if (actor.traits && actor.traits.agg > 65) return 'El tono es firme, pero la conversación sigue abierta.';
+  if (actor.traits && actor.traits.prag > 75) return 'Se buscan compromisos prácticos sin cerrar todos los puntos.';
+  return 'El avance es real, pero limitado.';
+}
+
+function followup(action, ent, ok, other) {
+  if (action === 'rest') return 'El descanso se inscribe en el ritmo de trabajo.';
+  if (action === 'negotiate') return ok ? 'Quedan pendientes los detalles finales.' : 'Se requiere una nueva convocatoria para retomar la conversación.';
+  if (action === 'mobilize') return 'La movilización deja una señal clara para la próxima semana.';
+  if (action === 'legislate') return 'La propuesta pasa a la etapa de trámite.';
+  if (action === 'adjudicate' || action === 'rule') return 'El caso queda con un desenlace parcial y posibles recursos.';
+  if (action === 'report' || action === 'editorial') return 'La cobertura se instala en la agenda pública.';
+  return 'El movimiento deja un efecto que se verá en las próximas decisiones.';
 }
 
 function snapshotWorld() {
@@ -691,37 +953,6 @@ function otherFor(actor, ent, action) {
   return pick(candidates);
 }
 
-function contextSentence(ent, action, ok) {
-  var bits = [];
-  if (G.world.tension > 65) bits.push('la tensión ya está alta');
-  if (G.world.publicSupport < 40) bits.push('el público está frío');
-  if (G.world.inflation > 35) bits.push('la inflación presiona');
-  if (G.world.unemployment > 12) bits.push('el desempleo pesa');
-  if (!bits.length) bits.push(ent.kind === 'Empresa' ? 'la operación sigue cargada' : 'el clima político es relativamente tranquilo');
-  return bits.join('; ') + '.';
-}
-
-function reactionSentence(actor, ent, action, ok) {
-  if (action === 'rest') return 'El descanso devuelve energía y estabiliza el ánimo.';
-  if (!ok) return 'La conversación se enfría y queda pendiente un nuevo ajuste.';
-  if (ent.kind === 'Cámara') return 'El debate avanza y la medida queda en trámite.';
-  if (ent.kind === 'Tribunal') return 'El caso avanza, aunque no se cierra de inmediato.';
-  if (ent.kind === 'Empresa') return 'La empresa mantiene su posición, pero admite ajustes.';
-  if (actor.traits && actor.traits.agg > 65) return 'El tono es firme, pero la conversación sigue abierta.';
-  if (actor.traits && actor.traits.prag > 75) return 'Se buscan compromisos prácticos sin cerrar todos los puntos.';
-  return 'El avance es real, pero limitado.';
-}
-
-function followup(action, ent, ok, other) {
-  if (action === 'rest') return 'El descanso se inscribe en el ritmo de trabajo.';
-  if (action === 'negotiate') return ok ? 'Quedan pendientes los detalles finales.' : 'Se requiere una nueva convocatoria para retomar la conversación.';
-  if (action === 'mobilize') return 'La movilización deja una señal clara para la próxima semana.';
-  if (action === 'legislate') return 'La propuesta pasa a la etapa de trámite.';
-  if (action === 'adjudicate' || action === 'rule') return 'El caso queda con un desenlace parcial y posibles recursos.';
-  if (action === 'report' || action === 'editorial') return 'La cobertura se instala en la agenda pública.';
-  return 'El movimiento deja un efecto que se verá en las próximas decisiones.';
-}
-
 function makeEntry(source, action, ok, before, after, moodDelta) {
   var ent = source.entity;
   var actor = source.character || ent;
@@ -738,45 +969,111 @@ function makeEntry(source, action, ok, before, after, moodDelta) {
   lead += ', ' + contextSentence(ent, action, ok) + ' ' + (ok ? 'El avance es parcial pero concreto.' : 'La conversación se enfría y queda pendiente un nuevo ajuste.');
   var entries = effectEntries(before, after, moodDelta);
   var body = reactionSentence(actor, ent, action, ok) + ' ' + effectBits(entries) + ' ' + followup(action, ent, ok, other);
-  var actors = [actor.name];
-  if (other && other.name !== actor.name) actors.push(other.name);
+  var partes = [{ name: actor.name, role: actor.role || 'actor', side: 'actor' }];
+  if (other && other.name !== actor.name) partes.push({ name: other.name, role: other.kind || 'contraparte', side: 'contraparte' });
   var text = headline + '. ' + lead + ' ' + body;
   return {
     kind: 'acción', kindLabel: 'Acción',
     date: fmtDate(G.date), time: G.shift,
-    headline: headline,
-    lead: lead,
-    body: body,
-    actors: actors,
-    actor: actor.name,
-    entity: ent.name,
-    action: action,
-    importance: ok ? 2 : 1,
-    effects: entries,
-    text: text,
+    headline: headline, lead: lead, body: body,
+    actors: [actor.name].concat(partes.slice(1).map(function (p) { return p.name; })),
+    actor: actor.name, entity: ent.name, action: action,
+    importance: ok ? 2 : 1, effects: entries, text: text,
+    detonante: triggerFor(action, ent, ok, null),
+    partes: partes,
+    reacciones: reactionLines(actor, other, ent, action, ok),
+    caseId: null,
     source: source.character ? { characterId: source.character.id } : { entityId: ent.id }
   };
 }
 
-function shouldLogCharacter(c, ent, action, ok, before, after, moodDelta) {
-  var chance = action === 'mobilize' ? 0.10 : action === 'negotiate' ? 0.06 : 0.045;
-  if (!ok) chance *= 1.15;
-  if (c.energy < 35) chance *= 1.35;
-  var entries = effectEntries(before, after, moodDelta);
-  if (entries.some(function (x) { return Math.abs(x.value) >= 2; })) chance = Math.max(chance, 0.18);
-  return rnd() < chance;
+function allowedActionsFor(ent) {
+  var table = {
+    'Sindicato': ['negotiate', 'mediate', 'organize', 'mobilize', 'communicate', 'rest'],
+    'Empresa': ['negotiate', 'produce', 'cut', 'lobby', 'rest'],
+    'Partido': ['campaign', 'legislate', 'negotiate', 'rest'],
+    'Cámara': ['debate', 'vote', 'legislate', 'investigate', 'lobby', 'rest'],
+    'Central': ['mediate', 'coordinate', 'mobilize', 'negotiate', 'communicate', 'rest'],
+    'Medio': ['report', 'editorial', 'interview', 'investigate', 'campaign', 'rest'],
+    'Tribunal': ['adjudicate', 'rule', 'dismiss', 'investigate', 'rest'],
+    'Comunidad': ['mobilize', 'support', 'attend', 'rest'],
+    'Estado': ['regulate', 'negotiate', 'legislate', 'inspect', 'respond', 'rest']
+  };
+  return table[ent.kind] || ['negotiate', 'rest'];
 }
 
-function shouldLogEntity(e, action, ok, before, after) {
-  var chance = action === 'mobilize' ? 0.24 : action === 'negotiate' ? 0.18 : 0.14;
-  if (!ok) chance *= 0.8;
-  if (e.mood < 35) chance += 0.10;
-  return rnd() < chance;
+function chooseAction(c, ent) {
+  var allowed = allowedActionsFor(ent);
+  if (c.energy < 20) return 'rest';
+  var role = (c.role || '').toLowerCase();
+  if (ent.kind === 'Sindicato') {
+    if (role.indexOf('secretario') >= 0 || role.indexOf('dirección') >= 0) return pick(['negotiate', 'mediate', 'organize', 'rest']);
+    if (role.indexOf('vocera') >= 0) return pick(['communicate', 'mobilize', 'organize', 'rest']);
+    return pick(['mobilize', 'organize', 'negotiate', 'rest']);
+  }
+  if (ent.kind === 'Empresa') {
+    if (role.indexOf('gerente') >= 0) return pick(['negotiate', 'produce', 'cut', 'lobby', 'rest']);
+    return pick(['produce', 'negotiate', 'cut', 'lobby', 'rest']);
+  }
+  if (ent.kind === 'Partido') {
+    if (role.indexOf('presidente') >= 0) return pick(['campaign', 'legislate', 'negotiate', 'rest']);
+    return pick(['legislate', 'campaign', 'negotiate', 'rest']);
+  }
+  if (ent.kind === 'Cámara') {
+    if (role.indexOf('diputada') >= 0 || role.indexOf('senador') >= 0) return pick(['debate', 'vote', 'legislate', 'rest']);
+    return pick(['investigate', 'debate', 'lobby', 'rest']);
+  }
+  if (ent.kind === 'Central') {
+    if (role.indexOf('secretario') >= 0) return pick(['mediate', 'coordinate', 'mobilize', 'negotiate', 'rest']);
+    return pick(['mediate', 'negotiate', 'mobilize', 'communicate', 'rest']);
+  }
+  if (ent.kind === 'Medio') {
+    if (role.indexOf('editor') >= 0) return pick(['editorial', 'investigate', 'report', 'rest']);
+    return pick(['report', 'interview', 'investigate', 'rest']);
+  }
+  if (ent.kind === 'Tribunal') {
+    if (role.indexOf('juez') >= 0 || role.indexOf('ministra') >= 0) return pick(['adjudicate', 'rule', 'dismiss', 'investigate', 'rest']);
+    return pick(['dismiss', 'adjudicate', 'investigate', 'rest']);
+  }
+  if (ent.kind === 'Comunidad') return pick(['mobilize', 'support', 'attend', 'rest']);
+  if (ent.kind === 'Estado') {
+    if (role.indexOf('ministro') >= 0 || role.indexOf('subsecretaria') >= 0) return pick(['regulate', 'negotiate', 'legislate', 'rest']);
+    return pick(['inspect', 'regulate', 'respond', 'rest']);
+  }
+  return allowed[0] || 'negotiate';
+}
+
+function chooseEntityAction(e) {
+  var allowed = allowedActionsFor(e);
+  if (e.mood < 35) return allowed.indexOf('negotiate') >= 0 ? 'negotiate' : allowed[0];
+  if (e.kind === 'Sindicato') return pick(['mediate', 'organize', 'mobilize', 'communicate', 'negotiate', 'rest']);
+  if (e.kind === 'Empresa') return pick(['produce', 'negotiate', 'cut', 'lobby', 'rest']);
+  if (e.kind === 'Partido') return pick(['campaign', 'legislate', 'negotiate', 'rest']);
+  if (e.kind === 'Cámara') return pick(['debate', 'vote', 'legislate', 'investigate', 'lobby', 'rest']);
+  if (e.kind === 'Central') return pick(['mediate', 'coordinate', 'mobilize', 'negotiate', 'communicate', 'rest']);
+  if (e.kind === 'Medio') return pick(['report', 'editorial', 'interview', 'investigate', 'campaign', 'rest']);
+  if (e.kind === 'Tribunal') return pick(['adjudicate', 'rule', 'dismiss', 'investigate', 'rest']);
+  if (e.kind === 'Comunidad') return pick(['mobilize', 'support', 'attend', 'rest']);
+  if (e.kind === 'Estado') return pick(['regulate', 'negotiate', 'legislate', 'inspect', 'respond', 'rest']);
+  return allowed[0] || 'negotiate';
 }
 
 function applyAction(c, action, ent) {
+  c._lastEntry = null;
   var a = ACTIONS[action];
   if (!a) { c._lastOk = false; return c.name + ' actúa.'; }
+  if (ent.kind === 'Tribunal' && (action === 'adjudicate' || action === 'rule' || action === 'dismiss' || action === 'investigate')) {
+    var cse = pickCaseForCourt(ent, action) || ensureCaseForCourt(ent);
+    if (cse) {
+      var res = processCase(cse, ent, c, action);
+      c._lastOk = res.ok;
+      c._lastEntry = res.entry || null;
+      c.mood = clamp(c.mood + (res.ok ? 3 : -2), 0, 100);
+      ent.mood = clamp(ent.mood + (res.ok ? 1 : -1), 0, 100);
+      ent.power = clamp(ent.power + (res.ok ? 1 : -0.5), 0, 100);
+      return res.text;
+    }
+  }
   c.energy = clamp(c.energy - (action === 'rest' ? 0 : 5) + (action === 'rest' ? 25 : 0), 0, 100);
   var skill = action === 'negotiate' ? c.traits.prag : action === 'mobilize' ? c.traits.agg : action === 'organize' ? c.traits.lead : c.traits.prag;
   var chance = clamp(25 + skill * 0.55 + (ent.mood - 50) * 0.25 + (G.world.tension - 50) * 0.08, 0, 92);
@@ -790,72 +1087,24 @@ function applyAction(c, action, ent) {
   if (action === 'produce' && rnd() < 0.10) G.world.unemployment = clamp(G.world.unemployment - 1, 0, 50);
   if (action === 'cut' && rnd() < 0.15) G.world.unemployment = clamp(G.world.unemployment + 1, 0, 50);
   if (action === 'legislate' && ent.kind === 'Cámara' && rnd() < 0.12) addLaw(ent, c);
-  if (action === 'adjudicate' && ent.kind === 'Tribunal' && rnd() < 0.18) addCase(ent, c);
   return c.name + ' ' + a.verb + ' ' + targetFor(action, ent) + '. ' + (ok ? 'El movimiento avanza.' : 'La conversación se enfría.');
 }
 
-function chooseAction(c, ent) {
-  var role = (c.role || '').toLowerCase();
-  var r = rnd();
-  if (c.energy < 20) return 'rest';
-  if (ent.kind === 'Sindicato') {
-    if (role.indexOf('secretario') >= 0 || role.indexOf('dirección') >= 0) return r < 0.45 ? 'negotiate' : r < 0.75 ? 'mediate' : 'organize';
-    if (role.indexOf('vocera') >= 0) return r < 0.5 ? 'communicate' : r < 0.8 ? 'mobilize' : 'organize';
-    return r < 0.5 ? 'mobilize' : 'organize';
-  }
-  if (ent.kind === 'Empresa') {
-    if (role.indexOf('gerente') >= 0) return r < 0.4 ? 'negotiate' : r < 0.7 ? 'produce' : 'cut';
-    return r < 0.4 ? 'produce' : r < 0.7 ? 'negotiate' : 'cut';
-  }
-  if (ent.kind === 'Partido') {
-    if (role.indexOf('presidente') >= 0) return r < 0.4 ? 'campaign' : r < 0.7 ? 'legislate' : 'negotiate';
-    return r < 0.5 ? 'legislate' : r < 0.8 ? 'campaign' : 'negotiate';
-  }
-  if (ent.kind === 'Cámara') {
-    if (role.indexOf('diputada') >= 0 || role.indexOf('senador') >= 0) return r < 0.45 ? 'debate' : r < 0.75 ? 'vote' : 'legislate';
-    return r < 0.5 ? 'investigate' : r < 0.8 ? 'debate' : 'lobby';
-  }
-  if (ent.kind === 'Central') {
-    if (role.indexOf('secretario') >= 0) return r < 0.4 ? 'mediate' : r < 0.7 ? 'coordinate' : 'mobilize';
-    return r < 0.5 ? 'mediate' : r < 0.8 ? 'negotiate' : 'mobilize';
-  }
-  if (ent.kind === 'Medio') {
-    if (role.indexOf('editor') >= 0) return r < 0.5 ? 'editorial' : r < 0.8 ? 'investigate' : 'report';
-    return r < 0.5 ? 'report' : r < 0.8 ? 'interview' : 'campaign';
-  }
-  if (ent.kind === 'Tribunal') {
-    if (role.indexOf('juez') >= 0 || role.indexOf('ministra') >= 0) return r < 0.5 ? 'adjudicate' : r < 0.8 ? 'rule' : 'dismiss';
-    return r < 0.5 ? 'dismiss' : r < 0.8 ? 'adjudicate' : 'investigate';
-  }
-  if (ent.kind === 'Comunidad') {
-    return r < 0.45 ? 'mobilize' : r < 0.75 ? 'support' : 'attend';
-  }
-  if (ent.kind === 'Estado') {
-    if (role.indexOf('ministro') >= 0 || role.indexOf('subsecretaria') >= 0) return r < 0.4 ? 'regulate' : r < 0.7 ? 'negotiate' : 'legislate';
-    return r < 0.5 ? 'inspect' : r < 0.8 ? 'regulate' : 'respond';
-  }
-  return 'negotiate';
-}
-
-function chooseEntityAction(e) {
-  var role = (e.role || '').toLowerCase();
-  var r = rnd();
-  if (e.mood < 35) return 'negotiate';
-  if (e.kind === 'Sindicato') return r < 0.35 ? 'mediate' : r < 0.65 ? 'organize' : r < 0.9 ? 'mobilize' : 'communicate';
-  if (e.kind === 'Empresa') return r < 0.35 ? 'produce' : r < 0.65 ? 'negotiate' : r < 0.9 ? 'cut' : 'lobby';
-  if (e.kind === 'Partido') return r < 0.35 ? 'campaign' : r < 0.65 ? 'legislate' : r < 0.9 ? 'negotiate' : 'mobilize';
-  if (e.kind === 'Cámara') return r < 0.4 ? 'debate' : r < 0.75 ? 'vote' : r < 0.95 ? 'legislate' : 'investigate';
-  if (e.kind === 'Central') return r < 0.4 ? 'mediate' : r < 0.75 ? 'coordinate' : 'mobilize';
-  if (e.kind === 'Medio') return r < 0.4 ? 'report' : r < 0.75 ? 'editorial' : r < 0.95 ? 'interview' : 'campaign';
-  if (e.kind === 'Tribunal') return r < 0.45 ? 'adjudicate' : r < 0.8 ? 'rule' : 'dismiss';
-  if (e.kind === 'Comunidad') return r < 0.45 ? 'mobilize' : r < 0.75 ? 'support' : 'attend';
-  if (e.kind === 'Estado') return r < 0.4 ? 'regulate' : r < 0.75 ? 'negotiate' : 'legislate';
-  return 'negotiate';
-}
-
 function applyEntityAction(e, action) {
+  e._lastEntry = null;
   var a = ACTIONS[action];
   if (!a) { e._lastOk = false; return e.name + ' actúa.'; }
+  if (e.kind === 'Tribunal' && (action === 'adjudicate' || action === 'rule' || action === 'dismiss' || action === 'investigate')) {
+    var cse = pickCaseForCourt(e, action) || ensureCaseForCourt(e);
+    if (cse) {
+      var res = processCase(cse, e, e, action);
+      e._lastOk = res.ok;
+      e._lastEntry = res.entry || null;
+      e.mood = clamp(e.mood + (res.ok ? 2 : -1), 0, 100);
+      e.power = clamp(e.power + (res.ok ? 1 : -0.5), 0, 100);
+      return res.text;
+    }
+  }
   var ok = rnd() * 100 < clamp(40 + e.power * 0.4 + (e.mood - 50) * 0.3, 0, 90);
   e._lastOk = ok;
   e.mood = clamp(e.mood + (ok ? 2 : -1), 0, 100);
@@ -865,10 +1114,10 @@ function applyEntityAction(e, action) {
     rest: 'el turno', negotiate: 'con la contraparte', organize: 'a la base',
     mobilize: 'a la base', mediate: 'entre las partes', communicate: 'al público',
     investigate: 'el caso', report: 'la agenda', editorial: 'la agenda',
-    interview: 'la actualidad', legislate: 'sobre la política', debate: 'en la Cámara',
-    vote: 'en la Cámara', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
+    interview: 'la actualidad', legislate: 'sobre la política', debate: 'en el hemiciclo',
+    vote: 'en el hemiciclo', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
     regulate: 'la operación', produce: 'la producción', cut: 'la operación',
-    campaign: 'la opinión', support: 'la causa', attend: 'la convocatoria',
+    campaign: 'la opinión', support: 'la causa', attend: 'en la convocatoria',
     inspect: 'la operación', respond: 'la situación', coordinate: 'los sectores',
     lobby: 'sobre la política'
   }[action] || 'la situación';
@@ -895,6 +1144,22 @@ function addChronicle(e) {
   if (G.chronicle.length > 800) G.chronicle.splice(0, G.chronicle.length - 800);
 }
 
+function shouldLogCharacter(c, ent, action, ok, before, after, moodDelta) {
+  var chance = action === 'mobilize' ? 0.10 : action === 'negotiate' ? 0.06 : 0.045;
+  if (!ok) chance *= 1.15;
+  if (c.energy < 35) chance *= 1.35;
+  var entries = effectEntries(before, after, moodDelta);
+  if (entries.some(function (x) { return Math.abs(x.value) >= 2; })) chance = Math.max(chance, 0.18);
+  return rnd() < chance;
+}
+
+function shouldLogEntity(e, action, ok, before, after) {
+  var chance = action === 'mobilize' ? 0.24 : action === 'negotiate' ? 0.18 : 0.14;
+  if (!ok) chance *= 0.8;
+  if (e.mood < 35) chance += 0.10;
+  return rnd() < chance;
+}
+
 function actCharacter(c) {
   if (c.energy < 15) {
     c.energy = clamp(c.energy + 20, 0, 100);
@@ -908,11 +1173,16 @@ function actCharacter(c) {
   var action = chooseAction(c, ent);
   var before = snapshotWorld();
   var moodBefore = c.mood;
+  c._lastEntry = null;
   var text = applyAction(c, action, ent);
   var after = snapshotWorld();
   var moodDelta = c.mood - moodBefore;
   c.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
   if (c.lastActions.length > 12) c.lastActions.shift();
+  if (c._lastEntry) {
+    addChronicle(c._lastEntry);
+    return;
+  }
   if (shouldLogCharacter(c, ent, action, c._lastOk, before, after, moodDelta)) {
     addChronicle(makeEntry({ character: c, entity: ent }, action, c._lastOk, before, after, moodDelta));
   }
@@ -921,10 +1191,15 @@ function actCharacter(c) {
 function actEntity(e) {
   var action = chooseEntityAction(e);
   var before = snapshotWorld();
+  e._lastEntry = null;
   var text = applyEntityAction(e, action);
   var after = snapshotWorld();
   e.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
   if (e.lastActions.length > 12) e.lastActions.shift();
+  if (e._lastEntry) {
+    addChronicle(e._lastEntry);
+    return;
+  }
   if (shouldLogEntity(e, action, e._lastOk, before, after)) {
     addChronicle(makeEntry({ character: null, entity: e }, action, e._lastOk, before, after, 0));
   }
@@ -947,6 +1222,9 @@ function weeklyPhase() {
     lead: 'La semana se cierra con ' + worldSnapshotText(after),
     body: (headlines ? 'Entre los movimientos recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y la atención pública se mueve.' : 'La tensión se mantiene contenido y el clima es manejable.'),
     actors: ['El mundo'], entity: 'El mundo', action: 'mobilize', importance: 2,
+    detonante: 'Cierre de semana',
+    partes: [{ name: 'El mundo', role: 'observador', side: 'mundo' }],
+    reacciones: ['El cierre de semana recoge el estado del sistema.'],
     effects: effectEntries(before, after, 0),
     text: 'Cierre de la semana. La semana se cierra con ' + worldSnapshotText(after) + ' ' + (headlines ? 'Entre los movimientos recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y la atención pública se mueve.' : 'La tensión se mantiene contenido y el clima es manejable.')
   });
@@ -971,6 +1249,9 @@ function monthlyPhase() {
     lead: 'El mes se cierra en ' + seasonOf(G.date) + ' con ' + worldSnapshotText(after),
     body: (headlines ? 'Entre los hechos más recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y las decisiones se vuelven más costosas.' : 'El clima se mantiene manejable, aunque las tensiones siguen presentes.') + ' Hay ' + w.laws.length + ' leyes y ' + w.cases.length + ' casos en el sistema.',
     actors: ['El mundo'], entity: 'El mundo', action: 'regulate', importance: 2,
+    detonante: 'Cierre del mes',
+    partes: [{ name: 'El mundo', role: 'observador', side: 'mundo' }],
+    reacciones: ['El cierre del mes recoge el estado del sistema y las causas abiertas.'],
     effects: effectEntries(before, after, 0),
     text: 'Cierre del mes. El mes se cierra en ' + seasonOf(G.date) + ' con ' + worldSnapshotText(after) + ' ' + (headlines ? 'Entre los hechos más recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y las decisiones se vuelven más costosas.' : 'El clima se mantiene manejable, aunque las tensiones siguen presentes.') + ' Hay ' + w.laws.length + ' leyes y ' + w.cases.length + ' casos en el sistema.'
   });
@@ -994,6 +1275,9 @@ function electionPhase(before, after) {
     lead: 'Las elecciones terminan con ' + winner.name + ' en la cima de la escena política.',
     body: 'El resultado reordena las prioridades del partido y del gobierno. ' + effectBits(entries) + ' La próxima discusión se juega en las cámaras y en la mesa de negociación.',
     actors: [winner.name], entity: winner.name, action: 'campaign', importance: 3,
+    detonante: 'Elecciones',
+    partes: [{ name: winner.name, role: 'ganador', side: 'winner' }],
+    reacciones: ['El resultado reordena las prioridades políticas.'],
     effects: entries,
     text: 'Elecciones: ' + winner.name + ' queda arriba. Las elecciones terminan con ' + winner.name + ' en la cima de la escena política. ' + effectBits(entries)
   });
@@ -1062,12 +1346,24 @@ function effectChips(effects) {
 
 function renderEntry(e) {
   var actors = (e.actors && e.actors.length) ? e.actors : [e.actor, e.entity];
+  var extra = '';
+  if (e.detonante || e.partes || e.reacciones || e.caseId) {
+    extra = '<div class="entry-case">' +
+      (e.detonante ? '<div><span>Detonante</span><p>' + e.detonante + '</p></div>' : '') +
+      (e.caseId ? '<div><span>Expediente</span><p>' + e.caseId + '</p></div>' : '') +
+      (e.partes ? '<div><span>Partes</span><p>' + e.partes.map(function (p) {
+        return typeof p === 'string' ? p : p.name + (p.role ? ' · ' + p.role : '');
+      }).join(' · ') + '</p></div>' : '') +
+      (e.reacciones ? '<div><span>Reacciones</span><ul>' + e.reacciones.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>' : '') +
+      '</div>';
+  }
   return '<article class="entry-card chronicle-entry">' +
     '<div class="entry-kicker"><span>' + (e.kindLabel || 'Acción') + '</span><span>' + e.date + ' · ' + e.time + '</span></div>' +
     '<h3>' + (e.headline || e.text) + '</h3>' +
     '<p class="entry-lead">' + (e.lead || e.text) + '</p>' +
     (e.body ? '<p class="entry-body">' + e.body + '</p>' : '') +
     '<div class="entry-actors">' + actors.map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>' +
+    extra +
     (e.effects && e.effects.length ? '<div class="entry-effects">' + effectChips(e.effects) + '</div>' : '') +
     '</article>';
 }
@@ -1107,11 +1403,12 @@ function renderHoy() {
       '<button class="primary" onclick="advanceMonths(1)">1 mes</button>' +
     '</div>' +
     '<div class="card"><h2>El mundo ahora</h2>' + worldCards() +
-      '<p class="muted small">Leyes en el sistema: ' + w.laws.length + ' · Casos en los tribunales: ' + w.cases.length + '</p>' +
+      '<p class="muted small">Leyes en el sistema: ' + w.laws.length + ' · Casos radicados: ' + w.cases.length + ' · Casos activos: ' + w.cases.filter(function (c) { return c.status !== 'resuelto' && c.status !== 'archivado'; }).length + '</p>' +
     '</div>' +
     '<div class="card"><h2>Entidades</h2>' + G.entities.map(entityMiniRow).join('') + '</div>' +
     '<div class="card"><h2>Últimas crónicas</h2>' + renderRecentEntries(4) +
       '<button class="wide" onclick="setTab(\'cronica\')">Ver crónica completa</button>' +
+      '<button class="wide" onclick="setTab(\'casos\')">Ver casos judiciales</button>' +
     '</div>' +
     '</section>';
 }
@@ -1176,27 +1473,69 @@ function renderCharacter(id) {
     '</section>';
 }
 
+function caseRow(c) {
+  return '<button class="entity-row" onclick="openCase(\'' + c.id + '\')">' +
+    '<span class="mono">⚖</span>' +
+    '<span class="er-main"><b>' + c.title + '</b><small>' + c.cause + ' · ' + c.courtName + ' · ' + c.status + ' · ' + c.parties.map(function (p) { return p.name; }).join(' c./ ') + '</small></span>' +
+    '<span class="er-mood">' + (c.status === 'tramitando' ? 'TRA' : c.status === 'audiencia' ? 'AUD' : c.status === 'resuelto' ? 'RES' : 'ARC') + '</span>' +
+    '</button>';
+}
+
+function renderCasos() {
+  return '<section class="screen">' +
+    '<div class="card"><h2>Casos</h2><p class="muted">Causas con detonante, partes, demanda y estado. El tribunal las trata con audiencias, pruebas y veredictos.</p>' +
+    '<p class="muted small">' + G.world.cases.length + ' causas radicadas.</p></div>' +
+    (G.world.cases.length ? G.world.cases.slice(-40).reverse().map(caseRow).join('') : '<div class="card"><p class="empty">No hay casos. El sistema abre causas cuando un conflicto escala.</p></div>') +
+    '</section>';
+}
+
+function renderCase(id) {
+  var c = caseById(id);
+  if (!c) { setTab('casos'); return ''; }
+  return '<section class="screen">' +
+    '<button class="back" onclick="setTab(\'casos\')">← Casos</button>' +
+    '<div class="card">' +
+      '<div class="entity-head"><div><h2>' + c.title + '</h2><p class="muted">' + c.courtName + ' · ' + c.status + ' · ' + c.id + '</p></div><div class="monogram">⚖</div></div>' +
+      '<p><b>Detonante:</b> ' + c.cause + '</p>' +
+      '<p><b>Demanda:</b> ' + c.claim + '</p>' +
+      '<div class="case-parties">' + c.parties.map(function (p) {
+        return '<div class="case-party"><b>' + p.name + '</b><small>' + p.role + ' · representante: ' + p.representative + '</small><span>' + p.position + '</span></div>';
+      }).join('') + '</div>' +
+      '<h3>Historia</h3><ul>' + c.history.map(function (h) { return '<li>' + h.date + ': ' + h.text + '</li>'; }).join('') + '</ul>' +
+      '<h3>Reacciones</h3><ul>' + c.reactions.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' +
+      (c.hearing ? '<p><b>Audiencia:</b> ' + c.hearing + '</p>' : '') +
+      (c.ruling ? '<h3>Veredicto</h3><p>' + c.ruling + '</p>' : '') +
+    '</div>' +
+    '</section>';
+}
+
 function render() {
   if (!G || typeof document === 'undefined') return;
   var view = document.getElementById('view');
   var top = document.getElementById('top');
   if (!view || !top) return;
   if (G.tab === 'detail') {
-    if (G.character) view.innerHTML = renderCharacter(G.character);
+    if (G.case) view.innerHTML = renderCase(G.case);
+    else if (G.character) view.innerHTML = renderCharacter(G.character);
     else if (G.entity) view.innerHTML = renderEntity(G.entity);
     else { G.tab = 'actores'; view.innerHTML = renderActores(); }
   } else if (G.tab === 'cronica') {
     view.innerHTML = renderCronica();
+  } else if (G.tab === 'casos') {
+    view.innerHTML = renderCasos();
   } else if (G.tab === 'actores') {
     view.innerHTML = renderActores();
   } else {
     view.innerHTML = renderHoy();
   }
   top.innerHTML = renderTop();
-  var nav = document.getElementById('nav-' + G.tab);
+  ['hoy', 'cronica', 'actores', 'casos'].forEach(function (id) {
+    var n = document.getElementById('nav-' + id);
+    if (n) n.classList.remove('active');
+  });
+  var navId = G.tab === 'detail' ? (G.case ? 'casos' : 'actores') : G.tab;
+  var nav = document.getElementById('nav-' + navId);
   if (nav) nav.classList.add('active');
-  var nav2 = document.getElementById('nav-actores');
-  if (G.tab === 'detail' && nav2) nav2.classList.add('active');
 }
 
 function renderActores() {
@@ -1211,6 +1550,7 @@ function setTab(tab) {
   G.tab = tab;
   G.entity = null;
   G.character = null;
+  G.case = null;
   render();
 }
 
@@ -1218,6 +1558,7 @@ function openEntity(id) {
   G.tab = 'detail';
   G.entity = id;
   G.character = null;
+  G.case = null;
   render();
 }
 
@@ -1225,13 +1566,31 @@ function openCharacter(id) {
   G.tab = 'detail';
   G.character = id;
   G.entity = null;
+  G.case = null;
+  render();
+}
+
+function openCase(id) {
+  G.tab = 'detail';
+  G.case = id;
+  G.entity = null;
+  G.character = null;
   render();
 }
 
 function back() {
+  if (G.case) {
+    G.tab = 'casos';
+    G.case = null;
+    G.entity = null;
+    G.character = null;
+    render();
+    return;
+  }
   G.tab = 'actores';
   G.entity = null;
   G.character = null;
+  G.case = null;
   render();
 }
 
@@ -1245,12 +1604,14 @@ if (typeof module !== 'undefined' && module.exports) {
     advanceMonths: advanceMonths,
     openEntity: openEntity,
     openCharacter: openCharacter,
+    openCase: openCase,
     back: back,
     setTab: setTab,
     render: render,
     ENTITIES: ENTITIES,
     CHARACTERS: function () { return G ? G.characters : []; },
-    CHRONICLE: function () { return G ? G.chronicle : []; }
+    CHRONICLE: function () { return G ? G.chronicle : []; },
+    CASOS: function () { return G ? G.world.cases : []; }
   };
 }
 </script>
