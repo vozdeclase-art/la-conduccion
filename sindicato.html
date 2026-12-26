@@ -310,6 +310,21 @@ footer.foot{
 .day-strip{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
 .day-strip span{border:1.5px solid var(--ink);background:var(--paper3);padding:5px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 
+
+.entry-kicker{display:flex;justify-content:space-between;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.entry-kicker span:last-child{text-transform:none;letter-spacing:0}
+.chronicle-entry h3{margin:0 0 6px;font-size:17px;line-height:1.15}
+.entry-lead{margin:0 0 6px;font-size:13px;line-height:1.45}
+.entry-body{margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--muted)}
+.entry-actors{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.entry-actors span{border:1px solid var(--line);padding:3px 6px;font-size:10px;background:var(--paper3)}
+.entry-effects{display:flex;flex-wrap:wrap;gap:5px}
+.eff{border:1px solid var(--ink);padding:3px 6px;font-size:10px;font-weight:900;background:var(--paper3)}
+.eff.up{color:#1f5d45;background:#e2efe6}
+.eff.down{color:#8d2f1d;background:#f5e2dc}
+.day-block{margin-top:12px}
+.day-head{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:7px 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+
 </style>
 </head>
 <body>
@@ -364,7 +379,7 @@ var ACTIONS = {
   adjudicate: { label: 'Juicio', verb: 'juzga', target: 'el caso' },
   dismiss: { label: 'Desestimar', verb: 'desestima', target: 'el caso' },
   rule: { label: 'Resolución', verb: 'resuelve', target: 'el caso' },
-  regulate: { label: 'Regulación', verb: 'regular', target: 'la operación' },
+  regulate: { label: 'Regulación', verb: 'regula', target: 'la operación' },
   produce: { label: 'Producción', verb: 'produce', target: 'la producción' },
   cut: { label: 'Recorte', verb: 'recorta', target: 'la operación' },
   campaign: { label: 'Campaña', verb: 'campaña', target: 'la opinión' },
@@ -502,23 +517,28 @@ function statLine(label, v) {
 
 function targetFor(action, ent) {
   var t = {
-    rest: 'el turno', negotiate: 'con la contraparte', organize: 'con la base',
-    mobilize: 'con la base', mediate: 'entre las partes', communicate: 'con el público',
+    rest: 'el turno', negotiate: 'con la contraparte', organize: 'a la base',
+    mobilize: 'a la base', mediate: 'entre las partes', communicate: 'al público',
     investigate: 'el caso', report: 'la agenda', editorial: 'la agenda',
-    interview: 'la actualidad', legislate: 'en la política', debate: 'en la Cámara',
+    interview: 'la actualidad', legislate: 'sobre la política', debate: 'en la Cámara',
     vote: 'en la Cámara', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
-    regulate: 'la operación', produce: 'la producción', cut: 'la operación',
-    campaign: 'la opinión', support: 'la causa', attend: 'la convocatoria',
+    regulate: 'la operación', produce: 'en la planta', cut: 'en la operación',
+    campaign: 'la opinión', support: 'la causa', attend: 'en la convocatoria',
     inspect: 'la operación', respond: 'la situación', coordinate: 'los sectores',
-    lobby: 'la política'
+    lobby: 'sobre la política'
   };
   if (action === 'negotiate' && ent) {
-    if (ent.kind === 'Empresa') return 'a la organización de trabajadores';
+    if (ent.kind === 'Empresa') return 'con la organización de trabajadores';
+    if (ent.kind === 'Sindicato') return 'con la empresa';
     if (ent.kind === 'Estado') return 'con el gobierno';
     if (ent.kind === 'Central') return 'con los sindicatos';
   }
-  if (action === 'mobilize' && ent && ent.kind === 'Empresa') return 'contra la empresa';
-  if (action === 'mobilize' && ent && ent.kind === 'Comunidad') return 'contra la empresa';
+  if (action === 'mobilize' && ent && (ent.kind === 'Empresa' || ent.kind === 'Comunidad')) return 'contra la empresa';
+  if (action === 'debate' || action === 'vote') return 'en el hemiciclo';
+  if (action === 'produce' || action === 'cut') {
+    if (ent && ent.id === 'concesion') return 'en las rutas';
+    if (ent && ent.id === 'metal_plant') return 'en la planta';
+  }
   return t[action] || 'la situación';
 }
 
@@ -596,13 +616,172 @@ function addCase(ent, c) {
   if (G.world.cases.length > 20) G.world.cases.shift();
 }
 
+function snapshotWorld() {
+  return {
+    tension: G.world.tension,
+    publicSupport: G.world.publicSupport,
+    pressTone: G.world.pressTone,
+    inflation: G.world.inflation,
+    unemployment: G.world.unemployment,
+    trust: G.world.trust
+  };
+}
+
+function deltaText(v) {
+  return Math.abs(v) < 1 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)).toString();
+}
+
+function effectEntries(before, after, moodDelta) {
+  var out = [];
+  function add(key, label, article) {
+    var d = after[key] - before[key];
+    if (Math.abs(d) >= 0.5) out.push({ key: key, label: label, article: article, value: Math.round(d * 10) / 10 });
+  }
+  add('tension', 'Tensión', 'la tensión');
+  add('publicSupport', 'Público', 'el apoyo público');
+  add('pressTone', 'Prensa', 'el tono de prensa');
+  add('inflation', 'Inflación', 'la inflación');
+  add('unemployment', 'Desempleo', 'el desempleo');
+  add('trust', 'Confianza', 'la confianza');
+  if (moodDelta && Math.abs(moodDelta) >= 2) out.push({ key: 'mood', label: 'Ánimo', article: 'el ánimo', value: moodDelta });
+  return out;
+}
+
+function effectBits(entries) {
+  if (!entries.length) return 'El efecto inmediato es contenido.';
+  return 'Como consecuencia, ' + entries.map(function (x) {
+    return x.article + ' ' + (x.value > 0 ? 'sube' : 'baja') + ' ' + deltaText(Math.abs(x.value));
+  }).join(' y ') + '.';
+}
+
+function placeFor(action, ent) {
+  var p = {
+    rest: 'en el turno', negotiate: 'en la mesa', organize: 'en la convocatoria',
+    mobilize: 'en la calle', mediate: 'en la mesa', communicate: 'en la pantalla',
+    investigate: 'en los archivos', report: 'en la redacción', editorial: 'en la redacción',
+    interview: 'en la pantalla', legislate: 'en el hemiciclo', debate: 'en el hemiciclo',
+    vote: 'en el hemiciclo', adjudicate: 'en el tribunal', dismiss: 'en el tribunal',
+    rule: 'en el tribunal', regulate: 'en el ministerio', produce: 'en la planta',
+    cut: 'en la planta', campaign: 'en la campaña', support: 'en el barrio',
+    attend: 'en la convocatoria', inspect: 'en la operación', respond: 'en la mesa',
+    coordinate: 'en la mesa central', lobby: 'en el lobby'
+  };
+  if (ent) {
+    if (ent.kind === 'Empresa' && (action === 'produce' || action === 'cut')) return ent.id === 'concesion' ? 'en las rutas' : 'en la planta';
+    if (ent.kind === 'Medio') return action === 'interview' ? 'en la pantalla' : 'en la redacción';
+    if (ent.kind === 'Tribunal') return 'en el tribunal';
+    if (ent.kind === 'Cámara') return 'en el hemiciclo';
+    if (ent.kind === 'Estado') return 'en el ministerio';
+    if (ent.kind === 'Comunidad') return 'en el barrio';
+    if (ent.kind === 'Central') return 'en la mesa central';
+  }
+  return p[action] || 'en el escenario';
+}
+
+function otherFor(actor, ent, action) {
+  var kinds = [];
+  if (action === 'negotiate' || action === 'lobby' || action === 'regulate' || action === 'mediate' || action === 'coordinate') kinds = ['Empresa', 'Estado', 'Central', 'Cámara', 'Partido', 'Tribunal'];
+  else if (action === 'mobilize' || action === 'support' || action === 'organize') kinds = ['Sindicato', 'Comunidad', 'Empresa'];
+  else if (action === 'legislate' || action === 'debate' || action === 'vote') kinds = ['Cámara', 'Partido', 'Estado'];
+  else if (action === 'adjudicate' || action === 'rule' || action === 'dismiss') kinds = ['Partido', 'Empresa', 'Sindicato'];
+  else if (action === 'produce' || action === 'cut') kinds = ['Sindicato', 'Estado', 'Cámara'];
+  else if (action === 'report' || action === 'editorial' || action === 'interview') kinds = ['Partido', 'Sindicato', 'Empresa', 'Estado'];
+  var candidates = G.entities.filter(function (e) { return e.id !== ent.id && kinds.indexOf(e.kind) >= 0; });
+  if (!candidates.length) candidates = G.entities.filter(function (e) { return e.id !== ent.id; });
+  return pick(candidates);
+}
+
+function contextSentence(ent, action, ok) {
+  var bits = [];
+  if (G.world.tension > 65) bits.push('la tensión ya está alta');
+  if (G.world.publicSupport < 40) bits.push('el público está frío');
+  if (G.world.inflation > 35) bits.push('la inflación presiona');
+  if (G.world.unemployment > 12) bits.push('el desempleo pesa');
+  if (!bits.length) bits.push(ent.kind === 'Empresa' ? 'la operación sigue cargada' : 'el clima político es relativamente tranquilo');
+  return bits.join('; ') + '.';
+}
+
+function reactionSentence(actor, ent, action, ok) {
+  if (action === 'rest') return 'El descanso devuelve energía y estabiliza el ánimo.';
+  if (!ok) return 'La conversación se enfría y queda pendiente un nuevo ajuste.';
+  if (ent.kind === 'Cámara') return 'El debate avanza y la medida queda en trámite.';
+  if (ent.kind === 'Tribunal') return 'El caso avanza, aunque no se cierra de inmediato.';
+  if (ent.kind === 'Empresa') return 'La empresa mantiene su posición, pero admite ajustes.';
+  if (actor.traits && actor.traits.agg > 65) return 'El tono es firme, pero la conversación sigue abierta.';
+  if (actor.traits && actor.traits.prag > 75) return 'Se buscan compromisos prácticos sin cerrar todos los puntos.';
+  return 'El avance es real, pero limitado.';
+}
+
+function followup(action, ent, ok, other) {
+  if (action === 'rest') return 'El descanso se inscribe en el ritmo de trabajo.';
+  if (action === 'negotiate') return ok ? 'Quedan pendientes los detalles finales.' : 'Se requiere una nueva convocatoria para retomar la conversación.';
+  if (action === 'mobilize') return 'La movilización deja una señal clara para la próxima semana.';
+  if (action === 'legislate') return 'La propuesta pasa a la etapa de trámite.';
+  if (action === 'adjudicate' || action === 'rule') return 'El caso queda con un desenlace parcial y posibles recursos.';
+  if (action === 'report' || action === 'editorial') return 'La cobertura se instala en la agenda pública.';
+  return 'El movimiento deja un efecto que se verá en las próximas decisiones.';
+}
+
+function makeEntry(source, action, ok, before, after, moodDelta) {
+  var ent = source.entity;
+  var actor = source.character || ent;
+  var other = otherFor(actor, ent, action);
+  var target = targetFor(action, ent);
+  var place = placeFor(action, ent);
+  var a = ACTIONS[action] || { label: 'Acto', verb: 'actúa' };
+  var headlineTarget = target;
+  if (action === 'produce') headlineTarget = ent && ent.id === 'concesion' ? 'en las rutas' : 'en la planta';
+  if (action === 'cut') headlineTarget = ent && ent.id === 'concesion' ? 'en las rutas' : 'en la operación';
+  var headline = actor.name + ' ' + a.verb + ' ' + headlineTarget;
+  var lead = actor.name + ' ' + a.verb + ' ' + target;
+  if (target.indexOf('en la') < 0 && target.indexOf('en las') < 0 && target.indexOf('en el') < 0 && target.indexOf('la producción') < 0 && target.indexOf('la operación') < 0 && target.indexOf('el turno') < 0) lead += ' ' + place;
+  lead += ', ' + contextSentence(ent, action, ok) + ' ' + (ok ? 'El avance es parcial pero concreto.' : 'La conversación se enfría y queda pendiente un nuevo ajuste.');
+  var entries = effectEntries(before, after, moodDelta);
+  var body = reactionSentence(actor, ent, action, ok) + ' ' + effectBits(entries) + ' ' + followup(action, ent, ok, other);
+  var actors = [actor.name];
+  if (other && other.name !== actor.name) actors.push(other.name);
+  var text = headline + '. ' + lead + ' ' + body;
+  return {
+    kind: 'acción', kindLabel: 'Acción',
+    date: fmtDate(G.date), time: G.shift,
+    headline: headline,
+    lead: lead,
+    body: body,
+    actors: actors,
+    actor: actor.name,
+    entity: ent.name,
+    action: action,
+    importance: ok ? 2 : 1,
+    effects: entries,
+    text: text,
+    source: source.character ? { characterId: source.character.id } : { entityId: ent.id }
+  };
+}
+
+function shouldLogCharacter(c, ent, action, ok, before, after, moodDelta) {
+  var chance = action === 'mobilize' ? 0.10 : action === 'negotiate' ? 0.06 : 0.045;
+  if (!ok) chance *= 1.15;
+  if (c.energy < 35) chance *= 1.35;
+  var entries = effectEntries(before, after, moodDelta);
+  if (entries.some(function (x) { return Math.abs(x.value) >= 2; })) chance = Math.max(chance, 0.18);
+  return rnd() < chance;
+}
+
+function shouldLogEntity(e, action, ok, before, after) {
+  var chance = action === 'mobilize' ? 0.24 : action === 'negotiate' ? 0.18 : 0.14;
+  if (!ok) chance *= 0.8;
+  if (e.mood < 35) chance += 0.10;
+  return rnd() < chance;
+}
+
 function applyAction(c, action, ent) {
   var a = ACTIONS[action];
-  if (!a) return c.name + ' actúa.';
+  if (!a) { c._lastOk = false; return c.name + ' actúa.'; }
   c.energy = clamp(c.energy - (action === 'rest' ? 0 : 5) + (action === 'rest' ? 25 : 0), 0, 100);
   var skill = action === 'negotiate' ? c.traits.prag : action === 'mobilize' ? c.traits.agg : action === 'organize' ? c.traits.lead : c.traits.prag;
   var chance = clamp(25 + skill * 0.55 + (ent.mood - 50) * 0.25 + (G.world.tension - 50) * 0.08, 0, 92);
   var ok = rnd() * 100 < chance;
+  c._lastOk = ok;
   c.mood = clamp(c.mood + (ok ? 4 : -3), 0, 100);
   ent.mood = clamp(ent.mood + (ok ? 1 : -1), 0, 100);
   ent.power = clamp(ent.power + (ok ? 1 : -0.5), 0, 100);
@@ -676,35 +855,44 @@ function chooseEntityAction(e) {
 
 function applyEntityAction(e, action) {
   var a = ACTIONS[action];
-  if (!a) return e.name + ' actúa.';
+  if (!a) { e._lastOk = false; return e.name + ' actúa.'; }
   var ok = rnd() * 100 < clamp(40 + e.power * 0.4 + (e.mood - 50) * 0.3, 0, 90);
+  e._lastOk = ok;
   e.mood = clamp(e.mood + (ok ? 2 : -1), 0, 100);
   e.power = clamp(e.power + (ok ? 1 : -0.5), 0, 100);
   applyWorldEffects(effectFor(e.kind, action));
   var target = {
-    rest: 'el turno', negotiate: 'con la contraparte', organize: 'con la base',
-    mobilize: 'con la base', mediate: 'entre las partes', communicate: 'con el público',
+    rest: 'el turno', negotiate: 'con la contraparte', organize: 'a la base',
+    mobilize: 'a la base', mediate: 'entre las partes', communicate: 'al público',
     investigate: 'el caso', report: 'la agenda', editorial: 'la agenda',
-    interview: 'la actualidad', legislate: 'en la política', debate: 'en la Cámara',
+    interview: 'la actualidad', legislate: 'sobre la política', debate: 'en la Cámara',
     vote: 'en la Cámara', adjudicate: 'el caso', dismiss: 'el caso', rule: 'el caso',
     regulate: 'la operación', produce: 'la producción', cut: 'la operación',
     campaign: 'la opinión', support: 'la causa', attend: 'la convocatoria',
     inspect: 'la operación', respond: 'la situación', coordinate: 'los sectores',
-    lobby: 'la política'
+    lobby: 'sobre la política'
   }[action] || 'la situación';
   return e.name + ' ' + a.verb + ' ' + target + '. ' + (ok ? 'El movimiento avanza.' : 'La conversación se enfría.');
 }
 
 function addChronicle(e) {
-  if (!e || !e.text) return;
+  if (!e || (!e.text && !e.headline)) return;
   e.date = e.date || fmtDate(G.date);
   e.time = e.time || G.shift;
-  e.actor = e.actor || 'El mundo';
+  e.actor = e.actor || (e.actors && e.actors[0]) || 'El mundo';
   e.entity = e.entity || 'El mundo';
   e.action = e.action || 'mobilize';
+  e.kind = e.kind || 'acción';
+  e.kindLabel = e.kindLabel || 'Acción';
   e.importance = e.importance || 1;
+  e.actors = (e.actors && e.actors.length) ? e.actors : [e.actor, e.entity];
+  e.effects = e.effects || [];
+  e.headline = e.headline || (e.text || '');
+  e.lead = e.lead || e.text || '';
+  e.body = e.body || '';
+  e.text = e.text || (e.headline + '. ' + e.lead + ' ' + e.body);
   G.chronicle.push(e);
-  if (G.chronicle.length > 600) G.chronicle.splice(0, G.chronicle.length - 600);
+  if (G.chronicle.length > 800) G.chronicle.splice(0, G.chronicle.length - 800);
 }
 
 function actCharacter(c) {
@@ -718,29 +906,54 @@ function actCharacter(c) {
   var ent = entityById(c.entity);
   if (!ent) return;
   var action = chooseAction(c, ent);
+  var before = snapshotWorld();
+  var moodBefore = c.mood;
   var text = applyAction(c, action, ent);
+  var after = snapshotWorld();
+  var moodDelta = c.mood - moodBefore;
   c.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
   if (c.lastActions.length > 12) c.lastActions.shift();
-  if (rnd() < 0.018) addChronicle({ action: action, text: text, actor: c.name, entity: ent.name, importance: 1 });
+  if (shouldLogCharacter(c, ent, action, c._lastOk, before, after, moodDelta)) {
+    addChronicle(makeEntry({ character: c, entity: ent }, action, c._lastOk, before, after, moodDelta));
+  }
 }
 
 function actEntity(e) {
   var action = chooseEntityAction(e);
+  var before = snapshotWorld();
   var text = applyEntityAction(e, action);
+  var after = snapshotWorld();
   e.lastActions.push({ action: action, text: text, date: fmtDate(G.date) });
   if (e.lastActions.length > 12) e.lastActions.shift();
-  if (rnd() < 0.12) addChronicle({ action: action, text: text, actor: e.name, entity: e.name, importance: 2 });
+  if (shouldLogEntity(e, action, e._lastOk, before, after)) {
+    addChronicle(makeEntry({ character: null, entity: e }, action, e._lastOk, before, after, 0));
+  }
+}
+
+function worldSnapshotText(w) {
+  return 'inflación ' + fmtNum(w.inflation) + '%, desempleo ' + fmtNum(w.unemployment) + '%, tensión ' + Math.round(w.tension) + ', prensa ' + Math.round(w.pressTone) + ', público ' + Math.round(w.publicSupport) + ' y confianza ' + Math.round(w.trust) + '.';
 }
 
 function weeklyPhase() {
-  if (G.world.tension > 70 && rnd() < 0.45) {
-    addChronicle({ action: 'mobilize', text: 'La semana se cierra más tensa y la atención pública se mueve.', actor: 'El mundo', entity: 'El mundo', importance: 2 });
-  }
+  var before = snapshotWorld();
   G.world.inflation = clamp(G.world.inflation + (rnd() * 1.6 - 0.8), 0, 200);
   G.world.unemployment = clamp(G.world.unemployment + (rnd() * 0.8 - 0.4), 0, 50);
+  var after = snapshotWorld();
+  var recent = G.chronicle.slice(-3);
+  var headlines = recent.map(function (e) { return e.headline || e.text; }).join('; ');
+  addChronicle({
+    kind: 'semana', kindLabel: 'Semana',
+    headline: 'Cierre de la semana',
+    lead: 'La semana se cierra con ' + worldSnapshotText(after),
+    body: (headlines ? 'Entre los movimientos recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y la atención pública se mueve.' : 'La tensión se mantiene contenido y el clima es manejable.'),
+    actors: ['El mundo'], entity: 'El mundo', action: 'mobilize', importance: 2,
+    effects: effectEntries(before, after, 0),
+    text: 'Cierre de la semana. La semana se cierra con ' + worldSnapshotText(after) + ' ' + (headlines ? 'Entre los movimientos recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y la atención pública se mueve.' : 'La tensión se mantiene contenido y el clima es manejable.')
+  });
 }
 
 function monthlyPhase() {
+  var before = snapshotWorld();
   var w = G.world;
   w.inflation = clamp(w.inflation + 0.8 + (w.publicSupport - 50) * 0.02, 0, 200);
   w.unemployment = clamp(w.unemployment + 0.5 - (w.publicSupport - 50) * 0.03, 0, 50);
@@ -749,11 +962,22 @@ function monthlyPhase() {
     if (e.kind === 'Sindicato' || e.kind === 'Comunidad') e.mood = clamp(e.mood + (w.publicSupport - 50) * 0.05, 0, 100);
     else e.mood = clamp(e.mood - (w.publicSupport - 50) * 0.04, 0, 100);
   });
-  addChronicle({ action: 'regulate', text: 'El mes se cierra con la economía y la tensión cambiando.', actor: 'El mundo', entity: 'El mundo', importance: 1 });
-  if (G.date.getMonth() === 9 && G.date.getFullYear() % 4 === 0) electionPhase();
+  var after = snapshotWorld();
+  var recent = G.chronicle.slice(-5);
+  var headlines = recent.map(function (e) { return e.headline || e.text; }).join('; ');
+  addChronicle({
+    kind: 'mes', kindLabel: 'Mes',
+    headline: 'Cierre del mes',
+    lead: 'El mes se cierra en ' + seasonOf(G.date) + ' con ' + worldSnapshotText(after),
+    body: (headlines ? 'Entre los hechos más recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y las decisiones se vuelven más costosas.' : 'El clima se mantiene manejable, aunque las tensiones siguen presentes.') + ' Hay ' + w.laws.length + ' leyes y ' + w.cases.length + ' casos en el sistema.',
+    actors: ['El mundo'], entity: 'El mundo', action: 'regulate', importance: 2,
+    effects: effectEntries(before, after, 0),
+    text: 'Cierre del mes. El mes se cierra en ' + seasonOf(G.date) + ' con ' + worldSnapshotText(after) + ' ' + (headlines ? 'Entre los hechos más recientes, ' + headlines + '. ' : '') + (after.tension > 65 ? 'La tensión sigue alta y las decisiones se vuelven más costosas.' : 'El clima se mantiene manejable, aunque las tensiones siguen presentes.') + ' Hay ' + w.laws.length + ' leyes y ' + w.cases.length + ' casos en el sistema.'
+  });
+  if (G.date.getMonth() === 9 && G.date.getFullYear() % 4 === 0) electionPhase(before, after);
 }
 
-function electionPhase() {
+function electionPhase(before, after) {
   var parties = G.entities.filter(function (e) { return e.kind === 'Partido'; });
   if (!parties.length) return;
   var scores = parties.map(function (p) { return p.power * 0.6 + p.mood * 0.4 + (rnd() * 20 - 10); });
@@ -763,7 +987,16 @@ function electionPhase() {
   parties.forEach(function (p, i) { p.mood = clamp(p.mood + (i === idx ? 8 : -4), 0, 100); });
   var goven = entityById('gobierno');
   if (goven) goven.mood = clamp(goven.mood + (winner.mood - 50) * 0.1, 0, 100);
-  addChronicle({ action: 'campaign', text: 'Las elecciones terminan con ' + winner.name + ' en la cima de la escena política.', actor: winner.name, entity: winner.name, importance: 3 });
+  var entries = effectEntries(before, after, 0);
+  addChronicle({
+    kind: 'eleccion', kindLabel: 'Elección',
+    headline: 'Elecciones: ' + winner.name + ' queda arriba',
+    lead: 'Las elecciones terminan con ' + winner.name + ' en la cima de la escena política.',
+    body: 'El resultado reordena las prioridades del partido y del gobierno. ' + effectBits(entries) + ' La próxima discusión se juega en las cámaras y en la mesa de negociación.',
+    actors: [winner.name], entity: winner.name, action: 'campaign', importance: 3,
+    effects: entries,
+    text: 'Elecciones: ' + winner.name + ' queda arriba. Las elecciones terminan con ' + winner.name + ' en la cima de la escena política. ' + effectBits(entries)
+  });
 }
 
 function tickDay() {
@@ -819,13 +1052,48 @@ function renderRecentEntries(n) {
   return arr.map(renderEntry).join('');
 }
 
+function effectChips(effects) {
+  return (effects || []).map(function (x) {
+    var cls = x.value > 0 ? 'up' : 'down';
+    var v = Math.round(x.value * 10) / 10;
+    return '<span class="eff ' + cls + '">' + x.label + ' ' + (x.value > 0 ? '+' : '') + v + '</span>';
+  }).join('');
+}
+
 function renderEntry(e) {
-  var a = ACTIONS[e.action] || { label: 'Acto' };
-  return '<article class="entry-card">' +
-    '<div class="entry-head"><span class="entry-date">' + e.date + ' · ' + e.time + '</span><span class="entry-action">' + a.label + '</span></div>' +
-    '<p class="entry-text">' + e.text + '</p>' +
-    '<div class="entry-meta">' + e.actor + ' · ' + e.entity + '</div>' +
+  var actors = (e.actors && e.actors.length) ? e.actors : [e.actor, e.entity];
+  return '<article class="entry-card chronicle-entry">' +
+    '<div class="entry-kicker"><span>' + (e.kindLabel || 'Acción') + '</span><span>' + e.date + ' · ' + e.time + '</span></div>' +
+    '<h3>' + (e.headline || e.text) + '</h3>' +
+    '<p class="entry-lead">' + (e.lead || e.text) + '</p>' +
+    (e.body ? '<p class="entry-body">' + e.body + '</p>' : '') +
+    '<div class="entry-actors">' + actors.map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>' +
+    (e.effects && e.effects.length ? '<div class="entry-effects">' + effectChips(e.effects) + '</div>' : '') +
     '</article>';
+}
+
+function renderCronica() {
+  var entries = G.chronicle.slice(-300).reverse();
+  var groups = [];
+  entries.forEach(function (e) {
+    if (!groups.length || groups[groups.length - 1].date !== e.date) groups.push({ date: e.date, items: [] });
+    groups[groups.length - 1].items.push(e);
+  });
+  return '<section class="screen">' +
+    '<div class="card"><h2>Crónica simulada</h2>' +
+    '<p class="muted">Las crónicas se generan a partir de las acciones de los personajes y las entidades. No están escritas de antemano.</p>' +
+    '<p class="muted small">' + G.chronicle.length + ' registros · últimos 300 visibles.</p>' +
+    '</div>' +
+    (groups.length ? groups.map(function (g) {
+      return '<div class="day-block"><div class="day-head">' + g.date + ' · ' + g.items.length + (g.items.length === 1 ? ' registro' : ' registros') + '</div>' + g.items.map(renderEntry).join('') + '</div>';
+    }).join('') : '<div class="card"><p class="empty">Todavía no hay crónicas.</p></div>') +
+    '</section>';
+}
+
+function renderRecentEntries(n) {
+  var arr = G.chronicle.slice(-n).reverse();
+  if (!arr.length) return '<p class="empty">Todavía no hay crónicas. Avanzá el tiempo para que el mundo actúe.</p>';
+  return arr.map(renderEntry).join('');
 }
 
 function renderHoy() {
@@ -845,16 +1113,6 @@ function renderHoy() {
     '<div class="card"><h2>Últimas crónicas</h2>' + renderRecentEntries(4) +
       '<button class="wide" onclick="setTab(\'cronica\')">Ver crónica completa</button>' +
     '</div>' +
-    '</section>';
-}
-
-function renderCronica() {
-  return '<section class="screen">' +
-    '<div class="card"><h2>Crónica simulada</h2>' +
-    '<p class="muted">Las crónicas se generan a partir de las acciones de los personajes y las entidades. No están escritas de antemano.</p>' +
-    '<p class="muted small">' + G.chronicle.length + ' registros.</p>' +
-    '</div>' +
-    (G.chronicle.length ? G.chronicle.slice(-300).reverse().map(renderEntry).join('') : '<div class="card"><p class="empty">Todavía no hay crónicas.</p></div>') +
     '</section>';
 }
 
