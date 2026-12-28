@@ -265,7 +265,7 @@ header.top{
 nav.nav{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:0;width:100%;max-width:560px;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(4,1fr);
   background:var(--ink);color:#d8d0bb;
   border-top:4px solid var(--orange);
   padding-bottom:env(safe-area-inset-bottom);
@@ -355,6 +355,58 @@ footer.foot{
 .resource b{min-width:18px;text-align:center}
 .plan-cost{font-size:11px;color:var(--muted);margin:6px 0 10px}
 
+.board-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.board-head h2{font-size:16px;margin:4px 0 0}
+.date-box{min-width:128px;border:1px solid var(--line);background:rgba(255,255,255,.2);padding:8px;text-align:right}
+.date-box b{display:block;font-size:11px}
+.date-box small{display:block;font-size:9px;color:var(--muted);margin-top:2px;line-height:1.25}
+.stack-card{border:1.5px solid var(--ink);background:var(--paper3);padding:12px;margin:12px 0}
+.stack-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.stack-legend .dot{display:inline-block;width:8px;height:8px;margin-right:4px}
+.dot.blue{background:#2b5d7a}.dot.green{background:#2f6b57}.dot.gray{background:#6b6757}.dot.red{background:#b33a2b}
+.stack-wrap{position:relative;padding:14px 0 8px}
+.stack-bar{display:flex;height:34px;border:1.5px solid var(--ink);overflow:hidden}
+.stack-bar i{display:block;height:100%}
+.stack-bar .blue{background:#2b5d7a}.stack-bar .green{background:#2f6b57}.stack-bar .gray{background:#6b6757}.stack-bar .red{background:#b33a2b}
+.stack-marker{position:absolute;top:0;bottom:0;width:2px;background:var(--orange);border-left:1px solid var(--ink)}
+.stack-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.chip{border:1.5px solid var(--ink);background:var(--paper3);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+.chip b{font-size:16px;line-height:1}
+.chip.ok{border-color:var(--green);background:rgba(47,107,87,.12)}
+.chip.warn{border-color:#c99a2e;background:rgba(201,154,46,.14)}
+.chip.bad{border-color:var(--red);background:rgba(179,58,43,.12)}
+.chip-panel{border:1px solid var(--line);background:rgba(255,255,255,.2);padding:10px;margin:0 0 10px}
+.crit-grid{display:grid;gap:8px;margin:10px 0}
+.crit{display:flex;align-items:center;gap:8px;font-size:11px}
+.crit span{width:84px;flex:0 0 84px}
+.phase-kicker{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange);font-weight:900;margin:12px 0 4px}
+.turn-card{border:1.5px solid var(--ink);background:var(--paper3);padding:12px;margin:10px 0;display:flex;gap:10px}
+.turn-card h3{font-size:15px;margin:0 0 4px}
+.turn-card p{margin:0;font-size:12px;line-height:1.4}
+.event-icon{font-size:28px;line-height:1}
+.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 3px}
+.mini-card{border:1px solid var(--line);background:rgba(255,255,255,.16);padding:10px;margin:8px 0}
+.mini-card summary{cursor:pointer;font-weight:900;font-size:12px}
+.mini-card p{margin:8px 0 0;font-size:12px;line-height:1.4}
+.options{display:grid;gap:8px;margin:10px 0}
+.option{border:1.5px solid var(--ink);background:var(--paper3)}
+.option button{width:100%;text-align:left;background:none;border:0;padding:12px;display:grid;gap:3px}
+.option b{font-size:15px}
+.option small{font-size:11px;color:var(--muted);line-height:1.3}
+.option.selected{border-color:var(--orange);box-shadow:inset 0 0 0 2px rgba(240,90,40,.35)}
+.slider-block{border:1px solid var(--line);background:rgba(255,255,255,.16);padding:10px;margin:10px 0}
+.slider-head{display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--orange)}
+.quote{border-left:4px solid var(--orange);background:rgba(240,90,40,.08);padding:12px;margin:12px 0;font-size:14px;line-height:1.4}
+.quote small{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+.result-bars{display:grid;gap:10px;margin:12px 0}
+.result-bar>div{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.accordion{border:1px solid var(--line);background:rgba(255,255,255,.16);margin:8px 0}
+.accordion summary{cursor:pointer;padding:12px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}
+.accordion-body{padding:0 12px 12px;font-size:12px;line-height:1.4}
+.boletin-list{margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -362,11 +414,10 @@ footer.foot{
   <header id="top" class="top"></header>
   <main id="view" class="wrap"></main>
   <nav class="nav">
-    <button onclick="setTab('hoy')" id="nav-hoy"><span class="n">◷</span>Hoy</button>
-    <button onclick="setTab('mundo')" id="nav-mundo"><span class="n">▦</span>Mundo</button>
-    <button onclick="setTab('cronica')" id="nav-cronica"><span class="n">▤</span>Crónica</button>
-    <button onclick="setTab('actores')" id="nav-actores"><span class="n">☙</span>Actores</button>
-    <button onclick="setTab('casos')" id="nav-casos"><span class="n">⚖</span>Casos</button>
+    <button onclick="setTab('tablero')" id="nav-tablero"><span class="n">▦</span>Tablero</button>
+    <button onclick="setTab('corrientes')" id="nav-corrientes"><span class="n">☙</span>Corrientes</button>
+    <button onclick="setTab('canchas')" id="nav-canchas"><span class="n">▤</span>Canchas</button>
+    <button onclick="setTab('boletin')" id="nav-boletin"><span class="n">◷</span>Boletín</button>
   </nav>
 </div>
 <script>
@@ -516,7 +567,8 @@ var PLAN_LINES = {
   negociacion: { label: 'Negociación', move: -3, legit: 5, person: 2, tension: -10, public: 2, base: -2, democracy: 1, desc: 'Buscar un acuerdo y estabilizar.' },
   institucional: { label: 'Institucional', move: -4, legit: 2, person: 6, tension: -4, public: 1, base: -1, democracy: 0, desc: 'Usar personería, tribunales y cámaras.' },
   movilizacion: { label: 'Movilización', move: 8, legit: 1, person: 0, tension: 8, public: 2, base: 5, democracy: -1, desc: 'Convocar y activar a la base.' },
-  alianza: { label: 'Alianza', move: -2, legit: 4, person: 1, tension: -6, public: 3, base: -1, democracy: 2, desc: 'Buscar aliados en el movimiento y la sociedad.' }
+  alianza: { label: 'Alianza', move: -2, legit: 4, person: 1, tension: -6, public: 3, base: -1, democracy: 2, desc: 'Buscar aliados en el movimiento y la sociedad.' },
+  disputa: { label: 'Disputa interna', move: 0, legit: 0, person: 0, tension: -2, public: 0, base: 0, democracy: -3, desc: 'Abrir la interna y presionar por la base.' }
 };
 
 function init() {
@@ -545,11 +597,16 @@ function init() {
       sociedad: { name: 'Sociedad civil', control: 'La Voz de la Provincia', controlId: 'prensa', tension: 28, power: 55 },
       estado: { name: 'Estado', control: 'Gobierno / Ministerio de Trabajo', controlId: 'gobierno', tension: 25, power: 70 }
     },
+    screen: 'board',
+    chipOpen: null,
+    currentId: null,
+    caseId: null,
+    lastResult: null,
     climate: {
       inflation: 24, unemployment: 8, reformWindow: 0.35,
       nextInternal: new Date(2028, 4, 1), paritaria: new Date(2026, 9, 1), congress: new Date(2030, 9, 1)
     },
-    plan: { line: 'conflicto', caja: 1, delegados: 1, medios: 1 },
+    plan: { line: 'conflicto', recursos: 60, caja: 24, delegados: 21, medios: 15 },
     player: { currentId: 'base', mode: 'oficialista', challenger: null },
     legacy: null
   };
@@ -1365,20 +1422,21 @@ function applyPlan() {
   var p = G.plan;
   var line = PLAN_LINES[p.line] || PLAN_LINES.conflicto;
   var before = snapshotWorld();
-  var cost = 4 + p.caja * 2 + p.delegados * 2 + p.medios * 2;
+  var intensity = clamp(p.recursos || 60, 0, 100);
+  var cost = 2 + intensity * 0.18;
   G.union.caja = clamp(G.union.caja - cost, 0, 100);
   G.union.cohesion = clamp(G.union.cohesion - 1, 0, 100);
-  G.union.movilizacion = clamp(G.union.movilizacion + line.move, 0, 100);
+  G.union.movilizacion = clamp(G.union.movilizacion + line.move + (intensity - 60) * 0.03, 0, 100);
   G.union.legitimidad = clamp(G.union.legitimidad + line.legit, 0, 100);
   G.union.personeria = clamp(G.union.personeria + line.person, 0, 100);
-  G.union.infraestructura = clamp(G.union.infraestructura + p.medios * 0.8 + p.caja * 0.5, 0, 100);
+  G.union.infraestructura = clamp(G.union.infraestructura + intensity * 0.08, 0, 100);
   G.union.burocratizacion = clamp(G.union.burocratizacion - line.democracy * 0.5, 0, 100);
   G.world.tension = clamp(G.world.tension + line.tension, 0, 100);
   G.world.publicSupport = clamp(G.world.publicSupport + line.public, 0, 100);
-  G.world.pressTone = clamp(G.world.pressTone + p.medios * 0.8, 0, 100);
+  G.world.pressTone = clamp(G.world.pressTone + intensity * 0.08, 0, 100);
   var pc = currentById(G.player.currentId);
   if (pc) {
-    pc.base = clamp(pc.base + line.base + p.delegados * 1.2, 0, 100);
+    pc.base = clamp(pc.base + line.base + (intensity - 60) * 0.06, 0, 100);
     pc.legitimacy = clamp(pc.legitimacy + line.legit + 1, 0, 100);
     pc.cohesion = clamp(pc.cohesion + line.democracy, 0, 100);
     pc.electoral = clamp(pc.electoral + (line.move > 3 ? 2 : -1), 0, 100);
@@ -1620,6 +1678,20 @@ function changeResource(key, delta) {
   render();
 }
 
+function toggleChip(id) {
+  G.chipOpen = G.chipOpen === id ? null : id;
+  render();
+}
+
+function setResources(value) {
+  var v = clamp(parseInt(value, 10) || 0, 0, 100);
+  G.plan.recursos = v;
+  G.plan.caja = Math.round(v * 0.4);
+  G.plan.delegados = Math.round(v * 0.35);
+  G.plan.medios = Math.round(v * 0.25);
+  render();
+}
+
 function currentRow(c) {
   var active = c.id === G.player.currentId;
   return '<div class="card current-card' + (active ? ' active' : '') + '">' +
@@ -1699,6 +1771,236 @@ function renderMundo() {
       '<p><b>Opinión:</b> ' + Math.round(G.world.publicSupport) + '/100 de apoyo público. ' + (G.world.publicSupport >= 55 ? 'La prensa y la opinión favorecen la causa.' : 'La opinión pública es mixta y necesita gestión.') + '</p>' +
       '<p><b>Corrientes:</b> ' + strongest.name + ' es la más fuerte; ' + G.player.mode + ' es tu modo actual.</p>' +
     '</div>' +
+  '</section>';
+}
+
+function toneClass(v) {
+  return v < 35 ? 'ok' : (v < 65 ? 'warn' : 'bad');
+}
+
+function nextEventInfo() {
+  var active = G.world.cases.filter(function (c) {
+    return c.status !== 'resuelto' && c.status !== 'archivado';
+  });
+  if (active.length) {
+    return { title: 'Expediente en trámite', text: active[0].title + '. ' + active[0].cause, icon: '⚖', kind: 'caso', date: fmtDate(G.date) };
+  }
+  var candidates = [
+    { d: G.climate.paritaria, label: 'Paritaria', icon: '🤝' },
+    { d: G.climate.nextInternal, label: 'Interna', icon: '🗳' },
+    { d: G.climate.congress, label: 'Congreso', icon: '🏛' }
+  ].filter(function (x) { return x.d instanceof Date; }).sort(function (a, b) { return a.d - b.d; });
+  var n = candidates[0] || { d: G.date, label: 'Turno', icon: '◷' };
+  var text = n.label === 'Paritaria'
+    ? 'La mesa negociará con la empresa y la conducción. La tensión de la cancha empresa será clave.'
+    : (n.label === 'Interna'
+      ? 'Las corrientes disputarán la conducción. La fuerza electoral y la base definirán el rumbo.'
+      : 'El congreso fijará las prioridades del movimiento y el lugar de la corriente en la escena.');
+  return { title: 'Próximo: ' + n.label, text: 'Fecha: ' + fmtDate(n.d) + '. ' + text, icon: n.icon, kind: 'hito', date: fmtDate(n.d) };
+}
+
+function openInforme() { G.screen = 'informe'; G.tab = 'tablero'; render(); }
+function openDecision() { G.screen = 'decision'; G.tab = 'tablero'; render(); }
+function finishTurn() { G.screen = 'board'; G.tab = 'tablero'; G.chipOpen = null; render(); }
+
+function baseQuote(label) {
+  var pc = currentById(G.player.currentId);
+  var pool = (pc && pc.base >= 50)
+    ? [
+      '“La base no pide favores, pide que se cumpla lo acordado.”',
+      '“Si hay acuerdo, se cuenta; si no, se multiplica la voz.”',
+      '“Volvemos a la asamblea con lo que la patria nos dio.”'
+    ]
+    : [
+      '“Primero hay que sostener la estructura; después se discute el encanto.”',
+      '“La caja no riega la moral.”',
+      '“No podemos prometer lo que no tenemos.”'
+    ];
+  return pick(pool);
+}
+
+function confirmTurn() {
+  var unionBefore = Object.assign({}, G.union);
+  var res = applyPlan();
+  for (var i = 0; i < 7; i++) tickDay();
+  var worldAfter = snapshotWorld();
+  var quote = baseQuote(res.line.label);
+  G.lastResult = {
+    line: res.line.label,
+    cost: res.cost,
+    before: unionBefore,
+    after: G.union,
+    worldBefore: res.before,
+    worldAfter: worldAfter,
+    quote: quote
+  };
+  addChronicle({
+    kind: 'jugada', kindLabel: 'Jugada',
+    headline: 'Boletín: ' + res.line.label,
+    lead: 'Se resolvió una semana con la línea ' + res.line.label + ' y recursos asignados.',
+    body: 'Costo: ' + Math.round(res.cost) + ' puntos de caja. ' + effectBits(effectEntries(res.before, worldAfter, 0)) + ' ' + (G.world.tension > 65 ? 'La tensión se aguda.' : 'El clima se mantiene manejable.'),
+    actors: ['Corriente de Base', 'Sindicato de Metalúrgicos'], entity: 'Sindicato de Metalúrgicos', action: 'mobilize', importance: 3,
+    detonante: 'Jugada planificada',
+    partes: [
+      { name: 'Corriente de Base', role: 'conducción', side: 'player' },
+      { name: 'Sindicato de Metalúrgicos', role: 'organización', side: 'union' },
+      { name: 'Metalúrgica Sur', role: 'patronal', side: 'company' }
+    ],
+    reacciones: ['La base reacciona según la línea y los recursos.', 'La dirección y la empresa ajustan sus agendas.'],
+    effects: effectEntries(res.before, worldAfter, 0),
+    text: 'Boletín: ' + res.line.label + '. Costo: ' + Math.round(res.cost) + ' puntos de caja. ' + effectBits(effectEntries(res.before, worldAfter, 0))
+  });
+  G.screen = 'resultado';
+  render();
+}
+
+function renderBoard() {
+  var pc = currentById(G.player.currentId);
+  var cond = entityById('sind_metal');
+  var pat = entityById('metal_plant');
+  var playerVal = pc ? (pc.legitimacy + pc.base) / 2 : 50;
+  var condVal = cond ? cond.mood : 50;
+  var rivals = G.currents.filter(function (c) { return c.id !== G.player.currentId; }).map(function (c) { return (c.legitimacy + c.base) / 2; });
+  var rivalVal = rivals.length ? rivals.reduce(function (a, b) { return a + b; }, 0) / rivals.length : 40;
+  var patVal = pat ? pat.power : 60;
+  var total = (playerVal + condVal + rivalVal + patVal) || 1;
+  var width = function (v) { return Math.max(3, Math.round(v / total * 100)); };
+  var ev = nextEventInfo();
+  var chip = G.chipOpen ? G.arenas[G.chipOpen] : null;
+  var chips = Object.keys(G.arenas).map(function (k) {
+    var a = G.arenas[k];
+    return '<button class="chip ' + toneClass(a.tension) + '" onclick="toggleChip(\'' + k + '\')"><span>' + a.name + '</span><b>' + Math.round(a.tension) + '</b></button>';
+  }).join('');
+  var chipPanel = chip ? '<div class="chip-panel"><div class="entity-head"><div><h2>' + chip.name + '</h2><p class="muted">Control: ' + chip.control + '</p></div><div class="monogram">' + chip.name.charAt(0).toUpperCase() + '</div></div><p>Tensión ' + Math.round(chip.tension) + ' · Poder ' + Math.round(chip.power) + '</p><button class="wide" onclick="setTab(\'canchas\')">Ver cancha</button></div>' : '';
+  var crit = function (label, v) {
+    return '<div class="crit"><span>' + label + '</span>' + miniBar(v) + '</div>';
+  };
+  return '<section class="screen board-screen">' +
+    '<div class="board-head"><div><div class="season-pill">Turno · día ' + G.day + ' · ' + G.shift + '</div><h2>¿Dónde estoy?</h2></div><div class="date-box"><b>' + fmtDate(G.date) + '</b><small>' + ev.title + '</small></div></div>' +
+    '<div class="stack-card"><div class="stack-legend"><span><i class="dot blue"></i>Vos</span><span><i class="dot green"></i>Conducción</span><span><i class="dot gray"></i>Rivales</span><span><i class="dot red"></i>Patronal</span></div><div class="stack-wrap"><div class="stack-bar"><i class="blue" style="width:' + width(playerVal) + '%"></i><i class="green" style="width:' + width(condVal) + '%"></i><i class="gray" style="width:' + width(rivalVal) + '%"></i><i class="red" style="width:' + width(patVal) + '%"></i></div><div class="stack-marker" style="left:' + Math.round(playerVal / total * 100) + '%"></div></div><div class="stack-scale"><span>0</span><span>' + Math.round(playerVal / total * 100) + '%</span><span>100</span></div></div>' +
+    '<div class="chips">' + chips + '</div>' + chipPanel +
+    '<div class="crit-grid">' + crit('Legitimidad', G.union.legitimidad) + crit('Caja', G.union.caja) + crit('Cohesión', G.union.cohesion) + '</div>' +
+    '<button class="wide primary" onclick="openInforme()">Avanzar turno</button>' +
+    '<p class="muted small">Tocá una cancha para expandir. Los números exactos están en las fichas.</p>' +
+  '</section>';
+}
+
+function renderInforme() {
+  var ev = nextEventInfo();
+  var pc = currentById(G.player.currentId);
+  var u = G.union;
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Fase 1 · Informe</div>' +
+    '<h2>¿Qué pasa?</h2>' +
+    '<div class="turn-card main-event"><div class="event-icon">' + ev.icon + '</div><div><p class="eyebrow">Acontecimiento del turno</p><h3>' + ev.title + '</h3><p>' + ev.text + '</p></div></div>' +
+    '<details class="mini-card"><summary>Sondeo de base</summary><p>Base: ' + (pc ? Math.round(pc.base) : 0) + '/100 · Legitimidad: ' + (pc ? Math.round(pc.legitimacy) : 0) + '/100. ' + (pc && pc.base >= 55 ? 'La base está activa y puede sostener movilización.' : 'La base necesita organización y activación.') + '</p></details>' +
+    '<details class="mini-card"><summary>Informe legal</summary><p>Personería: ' + Math.round(u.personeria) + '/100. Casos activos: ' + G.world.cases.filter(function (c) { return c.status !== 'resuelto' && c.status !== 'archivado'; }).length + '. ' + (u.personeria >= 60 ? 'Hay capacidad para impugnar y litigar.' : 'La personería es frágil; conviene reforzarla.') + '</p></details>' +
+    '<details class="mini-card"><summary>Informe patronal</summary><p>Tensión en la empresa: ' + Math.round(G.arenas.empresa.tension) + '/100. Ánimo patronal: ' + Math.round(entityById('metal_plant').mood) + '/100. ' + (G.arenas.empresa.tension > 60 ? 'El conflicto está cerca de escalar.' : 'La relación patronal sigue manejable.') + '</p></details>' +
+    '<button class="wide primary" onclick="openDecision()">Pasar a decisión</button>' +
+    '<button class="wide" onclick="finishTurn()">Volver al tablero</button>' +
+  '</section>';
+}
+
+function optionCopy(id) {
+  if (id === 'conflicto') return { cost: 'Costo: caja alta y tensión', benefit: 'Beneficio: +movilización y presión' };
+  if (id === 'negociacion') return { cost: 'Costo: caja media y tiempo', benefit: 'Beneficio: +legitimidad y cohesión' };
+  return { cost: 'Costo: cohesión y tiempo', benefit: 'Beneficio: presión interna y base' };
+}
+
+function renderDecision() {
+  var opts = ['conflicto', 'negociacion', 'disputa'].map(function (id) {
+    var line = PLAN_LINES[id];
+    var copy = optionCopy(id);
+    var active = G.plan.line === id ? ' selected' : '';
+    return '<div class="option' + active + '"><button onclick="setPlanLine(\'' + id + '\')"><b>' + line.label + '</b><small>' + copy.cost + '</small><small>' + copy.benefit + '</small></button></div>';
+  }).join('');
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Fase 2 · Decisión</div>' +
+    '<h2>¿Qué hago?</h2>' +
+    '<p class="muted">Tres opciones. Elegí una y asigná recursos con un dedo.</p>' +
+    '<div class="options">' + opts + '</div>' +
+    '<div class="slider-block"><div class="slider-head"><span>Recursos a asignar</span><b>' + G.plan.recursos + '/100</b></div><input type="range" min="0" max="100" value="' + G.plan.recursos + '" oninput="setResources(this.value)"></div>' +
+    '<button class="wide primary" onclick="confirmTurn()">Confirmar jugada</button>' +
+    '<button class="wide" onclick="openInforme()">Volver al informe</button>' +
+  '</section>';
+}
+
+function renderResult() {
+  var r = G.lastResult;
+  if (!r) return renderBoard();
+  var bar = function (label, b, a) {
+    return '<div class="result-bar"><div><span>' + label + '</span><b>' + Math.round(b) + ' → ' + Math.round(a) + '</b></div>' + miniBar(a) + '</div>';
+  };
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Fase 3 · Resultado</div>' +
+    '<h2>¿Cómo salió?</h2>' +
+    '<div class="turn-card result-head"><div class="event-icon">📰</div><div><h3>Boletín: ' + r.line + '</h3><p>Costo: ' + Math.round(r.cost) + ' caja. ' + effectBits(effectEntries(r.worldBefore, r.worldAfter, 0)) + '</p></div></div>' +
+    '<div class="quote">“' + r.quote + '”<small>Reacción de la base</small></div>' +
+    '<div class="result-bars">' + bar('Legitimidad', r.before.legitimidad, r.after.legitimidad) + bar('Caja', r.before.caja, r.after.caja) + bar('Cohesión', r.before.cohesion, r.after.cohesion) + '</div>' +
+    '<button class="wide primary" onclick="finishTurn()">Ver consecuencias</button>' +
+  '</section>';
+}
+
+function renderCorrientes() {
+  var pc = currentById(G.player.currentId);
+  var rivals = G.currents.filter(function (c) { return c.id !== G.player.currentId; });
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Pantalla 5 · Quién es quién</div>' +
+    '<h2>Corrientes</h2>' +
+    '<p class="muted">Tu corriente y las rivales. Tocá una ficha para el detalle.</p>' +
+    (pc ? currentRow(pc) : '') +
+    '<div class="card"><h3>Rivales</h3>' + rivals.map(function (c) {
+      return '<button class="entity-row" onclick="openCurrent(\'' + c.id + '\')"><span class="mono">' + initials(c.leader) + '</span><span class="er-main"><b>' + c.name + '</b><small>' + c.axis + ' · ' + c.relation + '</small></span><span class="er-mood">' + Math.round(c.electoral) + '</span></button>';
+    }).join('') + '</div>' +
+    '<details class="mini-card"><summary>Personajes</summary>' + G.characters.map(function (c) {
+      var ent = entityById(c.entity);
+      return '<button class="entity-row" onclick="openCharacter(\'' + c.id + '\')"><span class="mono">' + initials(c.name) + '</span><span class="er-main"><b>' + c.name + '</b><small>' + c.role + ' · ' + (ent ? ent.name : '') + '</small></span><span class="er-mood">' + Math.round(c.mood) + '</span></button>';
+    }).join('') + '</details>' +
+  '</section>';
+}
+
+function openCurrent(id) {
+  if (!currentById(id)) return;
+  G.screen = 'current';
+  G.currentId = id;
+  G.tab = 'corrientes';
+  render();
+}
+
+function renderCurrentDetail() {
+  var c = currentById(G.currentId);
+  if (!c) { G.screen = 'board'; G.tab = 'corrientes'; return ''; }
+  return '<section class="screen">' +
+    '<button class="back" onclick="back()">← Corrientes</button>' +
+    '<div class="card"><div class="entity-head"><div><h2>' + c.name + '</h2><p class="muted">' + c.axis + ' · líder: ' + c.leader + '</p></div><div class="monogram">' + initials(c.leader) + '</div></div>' +
+    '<div class="current-meta"><span class="pill">' + c.relation + '</span><span class="pill">' + c.agenda + '</span><span class="pill">' + c.risk + '</span></div>' +
+    statLine('Fuerza electoral', c.electoral) + statLine('Fuerza de base', c.base) + statLine('Caja propia', c.treasury) + statLine('Medios', c.media) + statLine('Cuadros', c.cuadros) + statLine('Legitimidad', c.legitimacy) + statLine('Cohesión', c.cohesion) +
+    '<p><b>Qué quiere:</b> ' + c.desire + '</p></div>' +
+  '</section>';
+}
+
+function renderCanchas() {
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Pantalla 3 · Canchas</div>' +
+    '<h2>Canchas</h2>' +
+    '<p class="muted">Cuatro espacios simultáneos. Tocá cada uno para expandir.</p>' +
+    Object.keys(G.arenas).map(function (k) {
+      var a = G.arenas[k];
+      return '<details class="accordion"><summary><span>' + a.name + '</span><span class="chip ' + toneClass(a.tension) + '">' + Math.round(a.tension) + '</span></summary><div class="accordion-body"><p><b>Control:</b> ' + a.control + '</p><p>Tensión: ' + Math.round(a.tension) + '/100 · Poder: ' + Math.round(a.power) + '/100</p><p class="muted small">' + (a.tension > 60 ? 'La tensión está alta y las decisiones se vuelven costosas.' : (a.tension > 35 ? 'Hay tensión contenida, pero presente.' : 'La cancha está relativamente estable.')) + '</p></div></details>';
+    }).join('') +
+  '</section>';
+}
+
+function renderBoletin() {
+  var recent = G.chronicle.slice(-12).reverse();
+  var cases = G.world.cases.slice(-20).reverse();
+  return '<section class="screen">' +
+    '<div class="phase-kicker">Pantalla 4 · Boletín</div>' +
+    '<h2>Boletín</h2>' +
+    '<p class="muted">Narrativa, eventos y prensa. Los pasados viven acá, no en el tablero.</p>' +
+    '<div class="boletin-list">' + (recent.length ? recent.map(renderEntry).join('') : '<p class="empty">Todavía no hay boletín. Avanzá un turno.</p>') + '</div>' +
+    '<div class="card"><h3>Expedientes</h3>' + (cases.length ? cases.map(caseRow).join('') : '<p class="empty">No hay expedientes.</p>') + '</div>' +
+    '<details class="mini-card"><summary>Historial completo</summary><div class="small">' + renderRecentEntries(120) + '</div></details>' +
   '</section>';
 }
 
@@ -1802,9 +2104,9 @@ function renderCasos() {
 
 function renderCase(id) {
   var c = caseById(id);
-  if (!c) { setTab('casos'); return ''; }
+  if (!c) { setTab('boletin'); return ''; }
   return '<section class="screen">' +
-    '<button class="back" onclick="setTab(\'casos\')">← Casos</button>' +
+    '<button class="back" onclick="back()">← Boletín</button>' +
     '<div class="card">' +
       '<div class="entity-head"><div><h2>' + c.title + '</h2><p class="muted">' + c.courtName + ' · ' + c.status + ' · ' + c.id + '</p></div><div class="monogram">⚖</div></div>' +
       '<p><b>Detonante:</b> ' + c.cause + '</p>' +
@@ -1825,29 +2127,24 @@ function render() {
   var view = document.getElementById('view');
   var top = document.getElementById('top');
   if (!view || !top) return;
-  if (G.tab === 'detail') {
-    if (G.case) view.innerHTML = renderCase(G.case);
-    else if (G.character) view.innerHTML = renderCharacter(G.character);
-    else if (G.entity) view.innerHTML = renderEntity(G.entity);
-    else { G.tab = 'actores'; view.innerHTML = renderActores(); }
-  } else if (G.tab === 'cronica') {
-    view.innerHTML = renderCronica();
-  } else if (G.tab === 'casos') {
-    view.innerHTML = renderCasos();
-  } else if (G.tab === 'actores') {
-    view.innerHTML = renderActores();
-  } else if (G.tab === 'mundo') {
-    view.innerHTML = renderMundo();
-  } else {
-    view.innerHTML = renderHoy();
-  }
+  if (G.screen === 'informe') view.innerHTML = renderInforme();
+  else if (G.screen === 'decision') view.innerHTML = renderDecision();
+  else if (G.screen === 'resultado') view.innerHTML = renderResult();
+  else if (G.screen === 'current') view.innerHTML = renderCurrentDetail();
+  else if (G.screen === 'case') view.innerHTML = renderCase(G.caseId);
+  else if (G.screen === 'entity') view.innerHTML = renderEntity(G.entity);
+  else if (G.screen === 'character') view.innerHTML = renderCharacter(G.character);
+  else if (G.tab === 'corrientes') view.innerHTML = renderCorrientes();
+  else if (G.tab === 'canchas') view.innerHTML = renderCanchas();
+  else if (G.tab === 'boletin') view.innerHTML = renderBoletin();
+  else view.innerHTML = renderBoard();
   top.innerHTML = renderTop();
-  ['hoy', 'mundo', 'cronica', 'actores', 'casos'].forEach(function (id) {
+  ['tablero', 'corrientes', 'canchas', 'boletin'].forEach(function (id) {
     var n = document.getElementById('nav-' + id);
     if (n) n.classList.remove('active');
   });
-  var navId = G.tab === 'detail' ? (G.case ? 'casos' : 'actores') : G.tab;
-  var nav = document.getElementById('nav-' + navId);
+  var navTab = (G.screen === 'current' || G.screen === 'entity' || G.screen === 'character') ? 'corrientes' : (G.screen === 'case' ? 'boletin' : G.tab);
+  var nav = document.getElementById('nav-' + navTab);
   if (nav) nav.classList.add('active');
 }
 
@@ -1868,42 +2165,83 @@ function setTab(tab) {
 }
 
 function openEntity(id) {
-  G.tab = 'detail';
+  G.screen = 'entity';
   G.entity = id;
   G.character = null;
   G.case = null;
+  G.caseId = null;
+  G.tab = 'corrientes';
   render();
 }
 
 function openCharacter(id) {
-  G.tab = 'detail';
+  G.screen = 'character';
   G.character = id;
   G.entity = null;
   G.case = null;
+  G.caseId = null;
+  G.tab = 'corrientes';
   render();
 }
 
 function openCase(id) {
-  G.tab = 'detail';
-  G.case = id;
+  G.screen = 'case';
+  G.caseId = id;
   G.entity = null;
   G.character = null;
+  G.tab = 'boletin';
   render();
 }
 
 function back() {
-  if (G.case) {
-    G.tab = 'casos';
-    G.case = null;
-    G.entity = null;
-    G.character = null;
+  if (G.screen === 'case') {
+    G.screen = 'boletin';
+    G.caseId = null;
+    G.tab = 'boletin';
     render();
     return;
   }
-  G.tab = 'actores';
+  if (G.screen === 'current') {
+    G.screen = 'board';
+    G.tab = 'corrientes';
+    render();
+    return;
+  }
+  if (G.screen === 'entity' || G.screen === 'character') {
+    G.screen = 'board';
+    G.tab = 'corrientes';
+    render();
+    return;
+  }
+  if (G.screen === 'informe' || G.screen === 'decision' || G.screen === 'resultado') {
+    G.screen = 'board';
+    G.tab = 'tablero';
+    render();
+    return;
+  }
+  G.screen = 'board';
+  G.tab = 'tablero';
   G.entity = null;
   G.character = null;
   G.case = null;
+  G.caseId = null;
+  render();
+}
+
+function setTab(tab) {
+  if (tab === 'mundo') tab = 'tablero';
+  if (tab === 'cronica') tab = 'boletin';
+  if (tab === 'actores') tab = 'corrientes';
+  if (tab === 'casos') tab = 'boletin';
+  if (['tablero', 'corrientes', 'canchas', 'boletin'].indexOf(tab) < 0) tab = 'tablero';
+  G.screen = 'board';
+  G.currentId = null;
+  G.caseId = null;
+  G.chipOpen = null;
+  G.entity = null;
+  G.character = null;
+  G.case = null;
+  G.tab = tab;
   render();
 }
 
@@ -1924,6 +2262,14 @@ if (typeof module !== 'undefined' && module.exports) {
     resolveTurn: resolveTurn,
     setPlanLine: setPlanLine,
     changeResource: changeResource,
+    setResources: setResources,
+    openInforme: openInforme,
+    openDecision: openDecision,
+    confirmTurn: confirmTurn,
+    finishTurn: finishTurn,
+    openCurrent: openCurrent,
+    toggleChip: toggleChip,
+    renderBoard: renderBoard,
     ENTITIES: ENTITIES,
     CHARACTERS: function () { return G ? G.characters : []; },
     CHRONICLE: function () { return G ? G.chronicle : []; },
