@@ -1,38 +1,33 @@
 # La Conducción — simulador de mundo laboral
 
-Un solo archivo HTML, mobile first. El humano observa y avanza el tiempo. No hay botones de decisión: el mundo se simula.
+Un simulador de un solo archivo, mobile first, sin dependencias. El jugador entra a un sindicato que ya existe y dirige una corriente interna: no se crea nada desde cero, se hereda un tablero en movimiento.
 
-## Qué hay
+## Mundo vivo
 
-- **17 entidades**: sindicatos (metal, docentes, camioneros), empresas (Metalúrgica Sur, Concesión de Transporte), partidos (izquierda, centro, conservador), cámaras (Diputados, Senadores), central sindical, medios (La Voz de la Provincia, Radio La Base), tribunales (Laboral, Supremo), comunidad (Barrio Alto) y el Gobierno / Ministerio de Trabajo.
-- **34 personajes** con rol, edad, tono, postura, rasgos (liderazgo, agresividad, pragmatismo, lealtad), ánimo, energía y una agenda propia.
-- **Simulación continua**: todos los personajes y todas las entidades actúan cada día. Cada 7 días pasa una fase semanal; al cambiar de mes pasa una fase mensual. Hay temporadas y elecciones cada 4 años en octubre.
-- **Mundo**: inflación, desempleo, tensión, tono de prensa, apoyo público y confianza cambian con las acciones. Las cámaras pueden crear leyes y los tribunales casos.
-- **Casos judiciales reales**: el tribunal abre y trata causas con detonante, partes, representantes, demanda, historia, reacciones, audiencia y veredicto. Hay una pestaña **Casos** para abrir cada expediente.
-- **Cada acción coherente**: cada personaje y entidad solo puede ejecutar acciones propias de su tipo y rol. Cada crónica incluye detonante, partes y reacciones; las causas judiciales incluyen expediente, partes y reacciones.
-- **Crónica generada y extensa**: las entradas no están escritas de antemano. Se producen de las acciones simuladas y incluyen titular, lead, cuerpo, actores y efectos sobre el mundo. Hay también cierres semanales y mensuales que resumen el estado del sistema. La lista se mantiene en los últimos 800 registros y la Crónica muestra los últimos 300 agrupados por día.
-- **Fichas**: cada entidad muestra sus personajes y actos recientes; cada personaje muestra sus actos recientes y sus rasgos.
+- Cinco corrientes con ejes, agenda, líder, fuerza electoral, base, caja, medios, cuadros, legitimidad, cohesión y riesgo.
+- Nueve atributos del sindicato: afiliados, caja, delegados, movilización, personería, infraestructura, legitimidad, cohesión y burocratización.
+- Cuatro canchas simultáneas: empresa, movimiento sindical, sociedad civil y Estado. Cada una tiene control, tensión y poder.
+- Coyuntura: inflación, desempleo, ventana de reforma, interna, paritaria y congreso.
+- Las corrientes y las canchas se mueven cada semana aunque el jugador no intervenga. Hay internas cada dos años y congresos cada cuatro.
+- Al cerrar el ciclo se evalúa poder institucional, hegemonía, legitimidad y cohesión; el modo de juego puede cambiar a oposición, escisión, cooptación o base.
 
-## Controles
+## Jugada
 
-- **1 día**, **1 semana** o **1 mes** para avanzar la simulación.
-- **Hoy**: estado del mundo, entidades y últimas crónicas.
-- **Crónica**: registros generados por las acciones.
-- **Actores**: entidades y personajes; abrí una ficha para ver sus actos.
+El tablero muestra la Fase 1 (Informe), la Fase 2 (Jugada) y la Fase 3 (Resultado). Antes de avanzar se elige una línea: conflicto, negociación, institucional, movilización o alianza. Se asignan recursos de caja, delegados y medios. Cada jugada sube algo y baja algo: costo de caja y cohesión, cambios en movilización, personería, tensión y apoyo público. Luego se resuelven 7 o 28 días y el mundo genera crónicas.
 
-La interfaz es de observación: no se elige táctica, formación ni casilla. El jugador solo mira y avanza el tiempo.
+## Crónica y casos
 
-## Verificación
+La crónica se genera desde las acciones de personajes y entidades, no está escrita de antemano. Cada registro tiene titular, lead, cuerpo, actores y efectos. Los cierres semanales y mensuales resumen el sistema. Las causas judiciales tienen detonante, demanda, partes, representantes, historia, reacciones, audiencia y veredicto. Hay una pestaña Casos para abrir cada expediente.
 
-Probado con Node y DOM simulado: 17 entidades, 34 personajes, avance de días/semanas/meses, apertura de fichas, 120 meses y run largo sin `NaN`; la crónica se mantiene acotada. El build se publica en GitHub Pages.
+La lista se mantiene en los últimos 800 registros; la Crónica muestra los últimos 300 agrupados por día.
 
 ## Archivos
 
-- `index.html` / `sindicato.html`: esta versión de simulación.
-- `sindicato-observador.html`: versión móvil anterior de observación con crónica escrita.
-- `sindicato-completo.html`: versión anterior con planificación y eventos.
-- `sindicato-anterior.html`: versión anterior de campaña de 10 años.
+- `index.html` y `sindicato.html`: build actual.
+- `sindicato-completo.html`: build anterior de tiempo eterno.
+- `sindicato-anterior.html`: build de campaña de 10 años.
+- `sindicato-observador.html`: build observador con crónicas preescritas.
 
-## Nota
+## Verificación
 
-Los textos de crónica se generan con plantillas a partir de los resultados de las acciones; la simulación de acciones, actores y efectos es el motor, no un guion fijo.
+Tests con Node y DOM simulado: 17 entidades, 34 personajes, 5 corrientes, 4 canchas, 120 meses, 800 crónicas con estructura completa, modo de juego, plan de jugada y legado sin `NaN`.
