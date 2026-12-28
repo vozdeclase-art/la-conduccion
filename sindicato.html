@@ -265,7 +265,7 @@ header.top{
 nav.nav{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:0;width:100%;max-width:560px;
-  display:grid;grid-template-columns:repeat(4,1fr);
+  display:grid;grid-template-columns:repeat(5,1fr);
   background:var(--ink);color:#d8d0bb;
   border-top:4px solid var(--orange);
   padding-bottom:env(safe-area-inset-bottom);
@@ -338,6 +338,23 @@ footer.foot{
 .case-party small{display:block;color:var(--muted);font-size:11px;margin:2px 0}
 .case-party span{display:block;font-size:12px}
 
+.pill{display:inline-block;border:1px solid var(--line);background:rgba(255,255,255,.22);padding:2px 7px;font-size:9px;text-transform:uppercase;letter-spacing:.08em;margin:0 4px 4px 0}
+.current-card{border-left:4px solid var(--line)}
+.current-card.active{border-left-color:var(--orange);background:linear-gradient(135deg,rgba(240,90,40,.10),transparent 60%)}
+.current-meta{display:flex;flex-wrap:wrap;margin:6px 0 8px}
+.union-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.union-grid>div{border:1px solid var(--line);background:rgba(255,255,255,.16);padding:8px}
+.union-grid span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.union-grid b{font-size:18px}
+.arena-card{border-left:4px solid var(--blue)}
+.plan-lines{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.plan-resources{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.resource{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:rgba(255,255,255,.16);padding:8px}
+.resource span{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.resource button{width:32px;height:32px;font-size:18px;line-height:1}
+.resource b{min-width:18px;text-align:center}
+.plan-cost{font-size:11px;color:var(--muted);margin:6px 0 10px}
+
 </style>
 </head>
 <body>
@@ -346,12 +363,14 @@ footer.foot{
   <main id="view" class="wrap"></main>
   <nav class="nav">
     <button onclick="setTab('hoy')" id="nav-hoy"><span class="n">◷</span>Hoy</button>
+    <button onclick="setTab('mundo')" id="nav-mundo"><span class="n">▦</span>Mundo</button>
     <button onclick="setTab('cronica')" id="nav-cronica"><span class="n">▤</span>Crónica</button>
     <button onclick="setTab('actores')" id="nav-actores"><span class="n">☙</span>Actores</button>
     <button onclick="setTab('casos')" id="nav-casos"><span class="n">⚖</span>Casos</button>
   </nav>
 </div>
 <script>
+
 'use strict';
 
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -484,6 +503,22 @@ function makeWorld() {
   };
 }
 
+var CURRENT_DEFS = [
+  { id: 'burocratica', name: 'Corriente Burocrática', axis: 'Negociación y control de la máquina', agenda: 'negociación', leader: 'Dirección administrativa', electoral: 34, base: 30, treasury: 45, media: 38, cuadros: 48, legitimacy: 52, cohesion: 72, relation: 'oficialista', risk: 'cooptación', desire: 'mantener la gestión y los recursos' },
+  { id: 'combativa', name: 'Corriente Combativa', axis: 'Conflicto y movilización', agenda: 'conflicto', leader: 'Delegados de base', electoral: 24, base: 42, treasury: 22, media: 30, cuadros: 38, legitimacy: 58, cohesion: 58, relation: 'opositora', risk: 'escisión', desire: 'presionar a la empresa' },
+  { id: 'negociadora', name: 'Corriente Negociadora', axis: 'Acuerdos y estabilidad', agenda: 'negociación', leader: 'Negociadores veteranos', electoral: 30, base: 26, treasury: 40, media: 30, cuadros: 42, legitimacy: 54, cohesion: 68, relation: 'oficialista', risk: 'burocratización', desire: 'cerrar acuerdos' },
+  { id: 'base', name: 'Corriente de Base', axis: 'Democracia interna y asamblea', agenda: 'democracia', leader: 'Lucía Muniz', electoral: 20, base: 48, treasury: 18, media: 26, cuadros: 34, legitimacy: 62, cohesion: 60, relation: 'jugador', risk: 'escisión', desire: 'que la base decida' },
+  { id: 'politica', name: 'Corriente Política', axis: 'Alianzas con partidos y Estado', agenda: 'alianza', leader: 'Dirigentes políticos', electoral: 26, base: 24, treasury: 35, media: 45, cuadros: 40, legitimacy: 56, cohesion: 64, relation: 'neutral', risk: 'alianza dudosa', desire: 'construir poder institucional' }
+];
+
+var PLAN_LINES = {
+  conflicto: { label: 'Conflicto', move: 6, legit: 1, person: 0, tension: 10, public: -2, base: 3, democracy: -2, desc: 'Presionar a la empresa y a la mesa.' },
+  negociacion: { label: 'Negociación', move: -3, legit: 5, person: 2, tension: -10, public: 2, base: -2, democracy: 1, desc: 'Buscar un acuerdo y estabilizar.' },
+  institucional: { label: 'Institucional', move: -4, legit: 2, person: 6, tension: -4, public: 1, base: -1, democracy: 0, desc: 'Usar personería, tribunales y cámaras.' },
+  movilizacion: { label: 'Movilización', move: 8, legit: 1, person: 0, tension: 8, public: 2, base: 5, democracy: -1, desc: 'Convocar y activar a la base.' },
+  alianza: { label: 'Alianza', move: -2, legit: 4, person: 1, tension: -6, public: 3, base: -1, democracy: 2, desc: 'Buscar aliados en el movimiento y la sociedad.' }
+};
+
 function init() {
   G = {
     date: new Date(2026, 2, 1),
@@ -496,7 +531,27 @@ function init() {
     tab: 'hoy',
     entity: null,
     character: null,
-    case: null
+    case: null,
+    union: {
+      afiliados: 72, caja: 62, delegados: 48, movilizacion: 55, personeria: 70,
+      infraestructura: 60, legitimidad: 55, cohesion: 50, burocratizacion: 45
+    },
+    currents: CURRENT_DEFS.map(function (c) {
+      return Object.assign({}, c, { history: [] });
+    }),
+    arenas: {
+      empresa: { name: 'Empresa', control: 'Metalúrgica Sur', controlId: 'metal_plant', tension: 35, power: 65 },
+      movimiento: { name: 'Movimiento sindical', control: 'Central de Trabajadores', controlId: 'central', tension: 30, power: 60 },
+      sociedad: { name: 'Sociedad civil', control: 'La Voz de la Provincia', controlId: 'prensa', tension: 28, power: 55 },
+      estado: { name: 'Estado', control: 'Gobierno / Ministerio de Trabajo', controlId: 'gobierno', tension: 25, power: 70 }
+    },
+    climate: {
+      inflation: 24, unemployment: 8, reformWindow: 0.35,
+      nextInternal: new Date(2028, 4, 1), paritaria: new Date(2026, 9, 1), congress: new Date(2030, 9, 1)
+    },
+    plan: { line: 'conflicto', caja: 1, delegados: 1, medios: 1 },
+    player: { currentId: 'base', mode: 'oficialista', challenger: null },
+    legacy: null
   };
   var dm = caseDetailsForPair(entityById('sind_metal'), entityById('metal_plant'));
   var dc = caseDetailsForPair(entityById('sind_cam'), entityById('concesion'));
@@ -1209,7 +1264,167 @@ function worldSnapshotText(w) {
   return 'inflación ' + fmtNum(w.inflation) + '%, desempleo ' + fmtNum(w.unemployment) + '%, tensión ' + Math.round(w.tension) + ', prensa ' + Math.round(w.pressTone) + ', público ' + Math.round(w.publicSupport) + ' y confianza ' + Math.round(w.trust) + '.';
 }
 
+function currentById(id) {
+  if (!G) return null;
+  for (var i = 0; i < G.currents.length; i++) if (G.currents[i].id === id) return G.currents[i];
+  return null;
+}
+
+function tickCurrents() {
+  G.currents.forEach(function (c) {
+    c.electoral = clamp(c.electoral + (rnd() * 6 - 3), 0, 100);
+    c.base = clamp(c.base + (rnd() * 5 - 2.5), 0, 100);
+    c.treasury = clamp(c.treasury + (rnd() * 6 - 3), 0, 100);
+    c.media = clamp(c.media + (rnd() * 4 - 2), 0, 100);
+    c.legitimacy = clamp(c.legitimacy + (rnd() * 4 - 2), 0, 100);
+    c.cohesion = clamp(c.cohesion + (rnd() * 4 - 2), 0, 100);
+    if (c.id === G.player.currentId) {
+      c.base = clamp(c.base + 1, 0, 100);
+      c.legitimacy = clamp(c.legitimacy + 1, 0, 100);
+      if (c.cohesion < 40) c.cohesion = clamp(c.cohesion + 1, 0, 100);
+    }
+    if (c.risk === 'escisión' && c.cohesion < 35) c.risk = 'ruptura';
+    if (c.risk === 'ruptura' && c.cohesion > 55) c.risk = 'escisión';
+  });
+}
+
+function tickArenas() {
+  Object.keys(G.arenas).forEach(function (k) {
+    var a = G.arenas[k];
+    a.tension = clamp(a.tension + (rnd() * 8 - 4), 0, 100);
+    if (k === 'empresa') a.power = clamp(a.power + (rnd() * 4 - 2), 0, 100);
+    if (k === 'movimiento') a.power = clamp(a.power + (rnd() * 4 - 2), 0, 100);
+    if (k === 'sociedad') a.power = clamp(a.power + (rnd() * 4 - 2), 0, 100);
+    if (k === 'estado') a.power = clamp(a.power + (rnd() * 4 - 2), 0, 100);
+  });
+}
+
+function tickClimate() {
+  G.climate.reformWindow = clamp(G.climate.reformWindow + (rnd() * 0.1 - 0.05), 0, 1);
+  G.climate.inflation = G.world.inflation;
+  G.climate.unemployment = G.world.unemployment;
+  if (G.date >= G.climate.nextInternal) runInternalElection();
+  if (G.date >= G.climate.congress) {
+    var report = legacyReport();
+    G.climate.congress = addDays(G.climate.congress, 4 * 365);
+    if (report) addChronicle(report);
+  }
+}
+
+function runInternalElection() {
+  var sorted = G.currents.slice().sort(function (a, b) { return b.electoral - a.electoral; });
+  var winner = sorted[0];
+  var runner = sorted[1];
+  G.player.challenger = winner.id;
+  if (G.union.cohesion < 35) G.player.mode = 'escisión';
+  else if (G.union.legitimidad < 30) G.player.mode = 'base';
+  else if (winner.id === G.player.currentId) G.player.mode = 'oficialista';
+  else if (winner.id === 'base' || winner.id === 'combativa') G.player.mode = 'oposicion';
+  else if (winner.id === 'burocratica') G.player.mode = 'cooptado';
+  else G.player.mode = 'institucional';
+  addChronicle({
+    kind: 'interna', kindLabel: 'Interna',
+    headline: 'Interna: ' + winner.name + ' queda arriba',
+    lead: 'La interna termina con ' + winner.name + ' como corriente más fuerte en la ecuación.',
+    body: winner.name + ' suma ' + Math.round(winner.electoral) + ' puntos electorales. ' + (winner.id === G.player.currentId ? 'La corriente del jugador consolida la conducción.' : 'La conducción del jugador cambia de modo: ' + G.player.mode + '.') + ' La base sigue escuchando a ' + runner.name + ' con ' + Math.round(runner.electoral) + ' puntos.',
+    actors: [winner.name, runner.name], entity: winner.name, action: 'campaign', importance: 3,
+    detonante: 'Interna sindical',
+    partes: [{ name: winner.name, role: 'ganadora', side: 'winner' }, { name: runner.name, role: 'retadora', side: 'runner' }],
+    reacciones: ['La base reacciona según la corriente que ganó.', 'Las corrientes ajustan agendas y cuadros.'],
+    effects: [],
+    text: 'Interna: ' + winner.name + ' queda arriba. ' + winner.name + ' suma ' + Math.round(winner.electoral) + ' puntos electorales. La conducción del jugador cambia de modo: ' + G.player.mode + '.'
+  });
+  G.climate.nextInternal = addDays(G.climate.nextInternal, 730);
+}
+
+function legacyReport() {
+  var union = G.union;
+  var power = union.personeria * 0.3 + union.legitimidad * 0.3 + union.infraestructura * 0.2 + G.world.trust * 0.2;
+  var hegemony = union.legitimidad * 0.4 + union.cohesion * 0.3 + union.movilizacion * 0.3;
+  var legitimacy = union.legitimidad * 0.5 + G.world.publicSupport * 0.3 + union.infraestructura * 0.2;
+  var cohesion = union.cohesion * 0.6 + G.world.trust * 0.4;
+  var scores = {
+    power: Math.round(power), hegemony: Math.round(hegemony), legitimacy: Math.round(legitimacy), cohesion: Math.round(cohesion)
+  };
+  G.legacy = scores;
+  return {
+    kind: 'legado', kindLabel: 'Legado',
+    headline: 'Legado del ciclo: ' + G.player.mode,
+    lead: 'Se cierra un ciclo de cuatro años. La corriente que dirigiste dejó huellas en el sindicato y en el movimiento.',
+    body: 'Poder institucional ' + scores.power + ', hegemonía ' + scores.hegemony + ', legitimidad ' + scores.legitimacy + ', cohesión ' + scores.cohesion + '. ' + (G.player.mode === 'oficialista' ? 'La conducción sigue en mano y el sindicato se mueve con esa línea.' : 'La conducción cambió de modo; la base y las corrientes siguen disputando el rumbo.') + ' El legado no es un veredicto único: es lo que quedó en la caja, en los delegados y en la opinión.',
+    actors: ['El mundo', 'Corriente de Base'], entity: 'Sindicato de Metalúrgicos', action: 'campaign', importance: 3,
+    detonante: 'Congreso / ciclo',
+    partes: [{ name: 'Corriente de Base', role: 'conducción', side: 'player' }, { name: 'Sindicato de Metalúrgicos', role: 'organización', side: 'union' }],
+    reacciones: ['La base interpreta el ciclo según su experiencia.', 'Las corrientes renegocian agendas para el próximo período.'],
+    effects: [],
+    text: 'Legado del ciclo: ' + G.player.mode + '. Poder institucional ' + scores.power + ', hegemonía ' + scores.hegemony + ', legitimidad ' + scores.legitimacy + ', cohesión ' + scores.cohesion + '.'
+  };
+}
+
+function applyPlan() {
+  var p = G.plan;
+  var line = PLAN_LINES[p.line] || PLAN_LINES.conflicto;
+  var before = snapshotWorld();
+  var cost = 4 + p.caja * 2 + p.delegados * 2 + p.medios * 2;
+  G.union.caja = clamp(G.union.caja - cost, 0, 100);
+  G.union.cohesion = clamp(G.union.cohesion - 1, 0, 100);
+  G.union.movilizacion = clamp(G.union.movilizacion + line.move, 0, 100);
+  G.union.legitimidad = clamp(G.union.legitimidad + line.legit, 0, 100);
+  G.union.personeria = clamp(G.union.personeria + line.person, 0, 100);
+  G.union.infraestructura = clamp(G.union.infraestructura + p.medios * 0.8 + p.caja * 0.5, 0, 100);
+  G.union.burocratizacion = clamp(G.union.burocratizacion - line.democracy * 0.5, 0, 100);
+  G.world.tension = clamp(G.world.tension + line.tension, 0, 100);
+  G.world.publicSupport = clamp(G.world.publicSupport + line.public, 0, 100);
+  G.world.pressTone = clamp(G.world.pressTone + p.medios * 0.8, 0, 100);
+  var pc = currentById(G.player.currentId);
+  if (pc) {
+    pc.base = clamp(pc.base + line.base + p.delegados * 1.2, 0, 100);
+    pc.legitimacy = clamp(pc.legitimacy + line.legit + 1, 0, 100);
+    pc.cohesion = clamp(pc.cohesion + line.democracy, 0, 100);
+    pc.electoral = clamp(pc.electoral + (line.move > 3 ? 2 : -1), 0, 100);
+  }
+  G.currents.forEach(function (c) {
+    if (c.id === G.player.currentId) return;
+    if (c.id === 'burocratica') c.cohesion = clamp(c.cohesion + (line.democracy > 0 ? 1 : -2), 0, 100);
+    if (c.id === 'combativa') c.base = clamp(c.base + (line.move > 4 ? 2 : -1), 0, 100);
+    if (c.id === 'negociadora') c.legitimacy = clamp(c.legitimacy + (line.tension < 0 ? 2 : -1), 0, 100);
+    if (c.id === 'politica') c.media = clamp(c.media + (line.legit > 2 ? 1 : 0), 0, 100);
+  });
+  G.arenas.empresa.tension = clamp(G.arenas.empresa.tension + line.tension * 0.7, 0, 100);
+  G.arenas.movimiento.tension = clamp(G.arenas.movimiento.tension + line.move * 0.5, 0, 100);
+  G.arenas.sociedad.tension = clamp(G.arenas.sociedad.tension + p.medios * 0.6, 0, 100);
+  G.arenas.estado.tension = clamp(G.arenas.estado.tension + (line.person > 2 ? -2 : 1), 0, 100);
+  return { line: line, cost: cost, plan: p, before: before, after: snapshotWorld() };
+}
+
+function resolveTurn(weeks) {
+  weeks = clamp(weeks || 1, 1, 8);
+  var res = applyPlan();
+  var total = 7 * weeks;
+  for (var i = 0; i < total; i++) tickDay();
+  var after = snapshotWorld();
+  addChronicle({
+    kind: 'jugada', kindLabel: 'Jugada',
+    headline: 'Jugada: ' + res.line.label,
+    lead: 'Se resolvieron ' + weeks + ' semana(s) con la línea ' + res.line.label + ' y recursos de caja, delegados y medios.',
+    body: 'El costo fue ' + Math.round(res.cost) + ' puntos de caja. ' + effectBits(effectEntries(res.before, after, 0)) + ' ' + (G.world.tension > 65 ? 'La tensión se aguda y las decisiones se vuelven más caras.' : 'El clima se mantiene manejable, aunque las tensiones siguen presentes.'),
+    actors: ['Corriente de Base', 'Sindicato de Metalúrgicos'], entity: 'Sindicato de Metalúrgicos', action: 'mobilize', importance: 3,
+    detonante: 'Jugada planificada',
+    partes: [
+      { name: 'Corriente de Base', role: 'conducción', side: 'player' },
+      { name: 'Sindicato de Metalúrgicos', role: 'organización', side: 'union' },
+      { name: 'Metalúrgica Sur', role: 'patronal', side: 'company' }
+    ],
+    reacciones: ['La base reacciona según la línea y los recursos.', 'La dirección y la empresa ajustan sus agendas para el siguiente tramo.'],
+    effects: effectEntries(res.before, after, 0),
+    text: 'Jugada: ' + res.line.label + '. Se resolvieron ' + weeks + ' semana(s) con la línea ' + res.line.label + ' y recursos de caja, delegados y medios. El costo fue ' + Math.round(res.cost) + ' puntos de caja. ' + effectBits(effectEntries(res.before, after, 0))
+  });
+  render();
+}
+
 function weeklyPhase() {
+  tickCurrents();
+  tickArenas();
   var before = snapshotWorld();
   G.world.inflation = clamp(G.world.inflation + (rnd() * 1.6 - 0.8), 0, 200);
   G.world.unemployment = clamp(G.world.unemployment + (rnd() * 0.8 - 0.4), 0, 50);
@@ -1232,6 +1447,7 @@ function weeklyPhase() {
 
 function monthlyPhase() {
   var before = snapshotWorld();
+  tickClimate();
   var w = G.world;
   w.inflation = clamp(w.inflation + 0.8 + (w.publicSupport - 50) * 0.02, 0, 200);
   w.unemployment = clamp(w.unemployment + 0.5 - (w.publicSupport - 50) * 0.03, 0, 50);
@@ -1392,6 +1608,100 @@ function renderRecentEntries(n) {
   return arr.map(renderEntry).join('');
 }
 
+function setPlanLine(line) {
+  if (!PLAN_LINES[line]) return;
+  G.plan.line = line;
+  render();
+}
+
+function changeResource(key, delta) {
+  if (G.plan[key] === undefined) return;
+  G.plan[key] = clamp(G.plan[key] + delta, 0, 3);
+  render();
+}
+
+function currentRow(c) {
+  var active = c.id === G.player.currentId;
+  return '<div class="card current-card' + (active ? ' active' : '') + '">' +
+    '<div class="entity-head"><div><h2>' + c.name + (active ? ' <span class="pill">Tu corriente</span>' : '') + '</h2><p class="muted">' + c.axis + ' · líder: ' + c.leader + '</p></div><div class="monogram">' + (active ? 'TÚ' : initials(c.leader)) + '</div></div>' +
+    '<div class="current-meta"><span class="pill">' + c.relation + '</span><span class="pill">' + c.agenda + '</span><span class="pill">' + c.risk + '</span></div>' +
+    statLine('Fuerza electoral', c.electoral) +
+    statLine('Fuerza de base', c.base) +
+    statLine('Legitimidad', c.legitimacy) +
+    statLine('Cohesión', c.cohesion) +
+    statLine('Caja propia', c.treasury) +
+    statLine('Medios', c.media) +
+    statLine('Cuadros', c.cuadros) +
+    '<p class="muted small">' + c.desire + '</p>' +
+    '</div>';
+}
+
+function modeDesc() {
+  if (G.player.mode === 'oficialista') return 'Conducís la gestión, defendés el acuerdo y administrás la caja. El riesgo es la cooptación y la burocratización.';
+  if (G.player.mode === 'oposicion') return 'Discutís con la conducción, construís una alternativa y movilizás la base. El riesgo es la escisión y el desgaste.';
+  if (G.player.mode === 'escisión') return 'La cohesión está rota: hay que reconstruir un espacio propio o ganar una base autónoma. El riesgo es la desmovilización.';
+  if (G.player.mode === 'cooptado') return 'Tenés cargo, pero la dirección oficialista te contiene. Hay que convertir la institución en espacio de demanda.';
+  if (G.player.mode === 'base') return 'Perdiste la legitimidad de la conducción: volvés a la base o reconstruís desde abajo. El riesgo es la dispersión.';
+  return 'Tu posición define los eventos, las alianzas y los costos de cada jugada.';
+}
+
+function renderMundo() {
+  var u = G.union, p = G.player, pc = currentById(p.currentId);
+  var attrs = [
+    ['Afiliados', u.afiliados], ['Caja', u.caja], ['Delegados', u.delegados], ['Movilización', u.movilizacion],
+    ['Personería', u.personeria], ['Infraestructura', u.infraestructura], ['Legitimidad', u.legitimidad],
+    ['Cohesión', u.cohesion], ['Burocratización', u.burocratizacion]
+  ];
+  var currents = G.currents.map(currentRow).join('');
+  var arenas = Object.keys(G.arenas).map(function (k) {
+    var a = G.arenas[k];
+    return '<div class="card arena-card"><div class="entity-head"><div><h2>' + a.name + '</h2><p class="muted">Control: ' + a.control + '</p></div><div class="monogram">' + k.charAt(0).toUpperCase() + '</div></div>' +
+      statLine('Tensión', a.tension) + statLine('Poder', a.power) + '</div>';
+  }).join('');
+  var planButtons = Object.keys(PLAN_LINES).map(function (id) {
+    return '<button class="wide ' + (G.plan.line === id ? 'primary' : '') + '" onclick="setPlanLine(\'' + id + '\')">' + PLAN_LINES[id].label + '</button>';
+  }).join('');
+  var res = function (key, label) {
+    return '<div class="resource"><span>' + label + '</span><button onclick="changeResource(\'' + key + '\',-1)">−</button><b>' + G.plan[key] + '</b><button onclick="changeResource(\'' + key + '\',1)">+</button></div>';
+  };
+  var strongest = G.currents.slice().sort(function (a, b) { return b.electoral - a.electoral; })[0];
+  return '<section class="screen">' +
+    '<div class="season-pill">Mundo vivo · corriente interna · día ' + G.day + '</div>' +
+    '<div class="phase-line">Informe → Jugada → Resultado · ' + fmtDate(G.date) + '</div>' +
+    '<div class="card"><h2>La organización que se disputa</h2><p class="muted">El sindicato ya existe y la conducción ya está en disputa. Aquí ves el tablero completo de la corriente que dirigís.</p>' +
+      '<div class="union-grid">' + attrs.map(function (a) { return '<div><span>' + a[0] + '</span><b>' + Math.round(a[1]) + '</b>' + miniBar(a[1]) + '</div>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div class="card"><h2>Tu corriente</h2>' + currentRow(pc) + '</div>' +
+    '<div class="card"><h2>Modo de juego</h2><p>' + modeDesc() + '</p><p class="muted small">Modo actual: <b>' + G.player.mode + '</b>. Interna próxima: ' + fmtDate(G.climate.nextInternal) + '. Si la cohesión cae, el modo puede cambiar a escisión; si la legitimidad cae, puede caer a base.</p></div>' +
+    '<div class="card"><h2>Otras corrientes</h2>' + currents + '</div>' +
+    '<div class="card"><h2>Las cuatro canchas</h2>' + arenas + '</div>' +
+    '<div class="card"><h2>Coyuntura</h2><div class="world-grid">' +
+      '<div class="world-card"><span>Inflación</span><b>' + fmtNum(G.climate.inflation) + '</b>' + miniBar(G.climate.inflation * 2) + '</div>' +
+      '<div class="world-card"><span>Desempleo</span><b>' + fmtNum(G.climate.unemployment) + '%</b>' + miniBar(G.climate.unemployment * 3) + '</div>' +
+      '<div class="world-card"><span>Ventana de reforma</span><b>' + Math.round(G.climate.reformWindow * 100) + '%</b>' + miniBar(G.climate.reformWindow) + '</div>' +
+      '<div class="world-card"><span>Interna</span><b>' + fmtDate(G.climate.nextInternal) + '</b></div>' +
+      '<div class="world-card"><span>Paritaria</span><b>' + fmtDate(G.climate.paritaria) + '</b></div>' +
+      '<div class="world-card"><span>Congreso</span><b>' + fmtDate(G.climate.congress) + '</b></div>' +
+      '</div>' +
+      '<p class="muted small">La corriente más fuerte en la interna es ' + strongest.name + ' (' + Math.round(strongest.electoral) + ' puntos).</p>' +
+    '</div>' +
+    '<div class="card"><h2>Fase 2 · Jugada</h2><p class="muted">Elegí una línea y asigná recursos. Cada jugada sube algo y baja algo; el costo sale de la caja y la cohesión.</p>' +
+      '<div class="plan-lines">' + planButtons + '</div>' +
+      '<div class="plan-resources">' + res('caja', 'Caja') + res('delegados', 'Delegados') + res('medios', 'Medios') + '</div>' +
+      '<div class="plan-cost">Costo estimado: ' + (4 + G.plan.caja * 2 + G.plan.delegados * 2 + G.plan.medios * 2) + ' caja + 1 cohesión</div>' +
+      '<button class="wide primary" onclick="resolveTurn(1)">Resolver jugada · 1 semana</button>' +
+      '<button class="wide" onclick="resolveTurn(4)">Resolver jugada · 1 mes</button>' +
+    '</div>' +
+    '<div class="card"><h2>Fase 1 · Informe</h2>' +
+      '<p><b>Base:</b> ' + (pc ? Math.round(pc.base) : 0) + '/100 de fuerza de base. ' + (pc && pc.base >= 55 ? 'La base está activa y puede sostener una movilización.' : 'La base necesita organización y activación.') + '</p>' +
+      '<p><b>Legal:</b> ' + Math.round(u.personeria) + '/100 de personería. ' + (u.personeria >= 60 ? 'Hay capacidad para impugnar y litigar.' : 'La personería es frágil y conviene reforzarla.') + '</p>' +
+      '<p><b>Patronal:</b> ' + Math.round(G.arenas.empresa.tension) + '/100 de tensión en la empresa. ' + (G.arenas.empresa.tension > 60 ? 'El conflicto está cerca de escalar.' : 'La relación patronal sigue manejable.') + '</p>' +
+      '<p><b>Opinión:</b> ' + Math.round(G.world.publicSupport) + '/100 de apoyo público. ' + (G.world.publicSupport >= 55 ? 'La prensa y la opinión favorecen la causa.' : 'La opinión pública es mixta y necesita gestión.') + '</p>' +
+      '<p><b>Corrientes:</b> ' + strongest.name + ' es la más fuerte; ' + G.player.mode + ' es tu modo actual.</p>' +
+    '</div>' +
+  '</section>';
+}
+
 function renderHoy() {
   var w = G.world;
   return '<section class="screen">' +
@@ -1402,6 +1712,7 @@ function renderHoy() {
       '<button onclick="advanceDays(7)">1 semana</button>' +
       '<button class="primary" onclick="advanceMonths(1)">1 mes</button>' +
     '</div>' +
+    '<div class="card"><h2>El mundo vive</h2><p class="muted">Cinco corrientes, cuatro canchas y una coyuntura que se mueven sin el jugador. Abre el tablero para leer el diagnóstico y planificar la próxima jugada.</p><button class="wide" onclick="setTab(\'mundo\')">Abrir el mundo</button></div>' +
     '<div class="card"><h2>El mundo ahora</h2>' + worldCards() +
       '<p class="muted small">Leyes en el sistema: ' + w.laws.length + ' · Casos radicados: ' + w.cases.length + ' · Casos activos: ' + w.cases.filter(function (c) { return c.status !== 'resuelto' && c.status !== 'archivado'; }).length + '</p>' +
     '</div>' +
@@ -1525,11 +1836,13 @@ function render() {
     view.innerHTML = renderCasos();
   } else if (G.tab === 'actores') {
     view.innerHTML = renderActores();
+  } else if (G.tab === 'mundo') {
+    view.innerHTML = renderMundo();
   } else {
     view.innerHTML = renderHoy();
   }
   top.innerHTML = renderTop();
-  ['hoy', 'cronica', 'actores', 'casos'].forEach(function (id) {
+  ['hoy', 'mundo', 'cronica', 'actores', 'casos'].forEach(function (id) {
     var n = document.getElementById('nav-' + id);
     if (n) n.classList.remove('active');
   });
@@ -1608,12 +1921,16 @@ if (typeof module !== 'undefined' && module.exports) {
     back: back,
     setTab: setTab,
     render: render,
+    resolveTurn: resolveTurn,
+    setPlanLine: setPlanLine,
+    changeResource: changeResource,
     ENTITIES: ENTITIES,
     CHARACTERS: function () { return G ? G.characters : []; },
     CHRONICLE: function () { return G ? G.chronicle : []; },
     CASOS: function () { return G ? G.world.cases : []; }
   };
 }
+
 </script>
 </body>
 </html>
